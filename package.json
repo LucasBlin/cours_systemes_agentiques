@@ -1,0 +1,26 @@
+{
+  "name": "revealjs-presentation",
+  "version": "1.0.0",
+  "description": "A reveal.js presentation",
+  "main": "index.html",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "serve": "node server.js"
+  },
+  "keywords": [
+    "reveal.js",
+    "presentation",
+    "slides"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "reveal.js": "^5.0.4"
+  },
+  "devDependencies": {
+    "express": "^4.18.2"
+  }
+}
+

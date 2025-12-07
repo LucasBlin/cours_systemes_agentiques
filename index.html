@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Architectures et patterns des systèmes agentiques — Master IA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/theme/black.css" id="theme">
+
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+  svg { max-width: 620px; margin: 14px 0; background: #111; border-radius: 8px; }
+  svg text { fill: #fff; font-size: 13px; font-family: inherit; }
+  svg circle, svg rect, svg line, svg polygon { stroke: #fff; stroke-width: 1.2; fill: none; }
+  .small { font-size: 0.9rem; color: #ccc; }
+  .medium { font-size: 2rem; color: #ccc; }
+  table { border-collapse: collapse; width: 100%; }
+  table th, table td { padding: 6px 8px; text-align: left; }
+  .note-strong { font-weight: 600; color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="reveal">
+  <div class="slides">
+
+    <section>
+      <h3>🧭 Architectures & patterns des systèmes agentiques</h3>
+      <p class="small">Intervenant : Lucas BLIN</p>
+    </section>
+
+    <section>
+      <h3>🎯 Objectifs du cours</h3>
+      <ul class="medium">
+        <li>Comprendre ce qu’est un <strong>système agentique</strong> et ses motivations.</li>
+        <li>Explorer les <strong>grands patterns d’architecture</strong> utilisés aujourd’hui.</li>
+        <li>Analyser des <strong>cas récents</strong> (AutoGen, Meta-Prompting, ChatEval, AFLOW).</li>
+        <li>Comparer MAS et LLM monolithique&nbsp;; envisager architectures hybrides.</li>
+      </ul>
+      <aside class="notes small">
+        Patterns organisationnels (superviseur, collaboratif, débat, etc.) </br>
+        Non sur l'implémentation interne d'un agent (BDI, ReAct).
+      </aside>
+    </section>
+
+    <section>
+      <h2>🗂️ Plan</h2>
+      <ol>
+        <li>Introduction</li>
+        <li>Contexte historique</li>
+        <li>Patterns d’architecture agentique</li>
+        <li>MAS vs LLM</li>
+        <li>Études de cas récents</li>
+        <li>Conclusion & ouvertures</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>1️⃣ Introduction</h2>
+      <aside class="notes medium">
+        Transition vers les définitions. Rappeler distinction agent / système agentique.
+      </aside>
+    </section>
+
+    <section>
+      <h3>Qu’est-ce qu’un agent ?</h3>
+      <div style="display: flex; gap: 2em; align-items: flex-start;">   
+        <div style="flex: 1;margin-top: 100px;">
+          <ul class="medium">
+            <li>Entité autonome capable de percevoir, raisonner, agir.</li>
+            <li>Interactif : avec l’environnement, d’autres agents, ou humains.</li>
+            <li>Exemples : robot, assistant conversationnel, module LLM spécialisé.</li>
+          </ul>
+        </div>
+        <div style="flex: 1;">
+            <img src="images/agent.svg" alt="Agent" style="max-width: 100%; height: auto;">
+        </div>
+      </div>
+      <aside class="notes medium">  
+        mémoire + objectifs + raisonnement + décision autonome </br>
+        il “comprend” et planifie, pas seulement “réagit”</br>
+      </aside>
+    </section>
+
+    <section>
+      <h3>Qu’est-ce qu’un système agentique (MAS) ?</h3>
+      <ul class="medium">
+        <li>Ensemble d’agents interagissant pour un objectif collectif.</li>
+        <li>Propriétés recherchées : modularité, scalabilité, robustesse.</li>
+        <li>Usages : robotique multi-agent, orchestration d’outils, simulations.</li>
+      </ul>
+      <aside class="notes medium">
+        Expliquer pourquoi on préfère MAS pour systèmes distribués ou hétérogènes.</br>
+        1. Gros problème → plusieurs petits problèmes indépendants → plusieurs agents</br>
+        2. Chaque agent peut décider et agir sans coordination centrale continue. <br/>
+        3. Ajouter un agent = augmenter la capacité du système, sans tout reconstruire. <br/>
+        4. Un agent Python + un agent Java + un agent LLM + un agent robot = OK. <br/>
+        5. Pas de single point of failure : si un agent tombe, possibilité de balancing <br/>
+      </aside>
+    </section>
+
+    <section>
+      <h3>L’émergence de l’IA agentique moderne</h3>
+      <ul class="medium">
+        <li>LLMs comme composants cognitifs.</li>
+        <li>Frameworks récents réintroduisent patterns MAS: AutoGen, LangGraph, CrewAI.</li>
+        <li>Objectif : orchestrer, corriger, spécialiser — plutôt que centraliser tout dans un méga-modèle.</li>
+      </ul>
+      <aside class="notes medium">
+        Donner une phrase sur la tendance 2023–2025 : hybridation LLM↔MAS.</br>
+        Un LLM (raisonnement + connaissance)</br>
+        Une mémoire externe (vector store, notes, logs)</br>
+        Une couche MAS (coordination, protocole, rôles, supervision)</br>
+      </aside>
+    </section>
+
+    <section>
+      <h2>2️⃣ Contexte historique & fondements</h2>
+      <aside class="notes">
+        Parcours historique rapide : montrer continuité des idées.
+      </aside>
+    </section>
+
+    <section>
+      <h3>Les débuts (1980–2000)</h3>
+      <div style="display: flex; gap: 2em; align-items: flex-start;">
+        <div style="flex: 1;">
+      <ul class="medium">
+        <li>Pionniers : Ferber, Wooldridge, Jennings.</li>
+        <li>Concepts : Contract Net Protocol, Blackboard, BDI.</li>
+        <li>Vision : autonomie, coopération, règles de coordination.</li>
+      </ul>
+      </div>
+      <div style="flex: 1;">
+        <img src="images/papers/blackboard.PNG" alt="Frameworks" style="max-width: 100%; height: auto;">
+        <p class="small">https://arxiv.org/pdf/2507.01701</p>
+      </div>
+      </div>
+      <aside class="notes medium">
+        Citer Brooks (subsumption) si besoin, et expliquer naissance des protocoles de coordination.
+      </aside>
+    </section>
+
+    <section>
+      <h3>2000–2020 : frameworks & normalisation</h3>
+      <div style="display: flex; gap: 2em; align-items: flex-start;">
+        <div style="flex: 1;">
+          <ul class="medium">
+            <li>Standards : FIPA.</li>
+            <li>Implémentations : JADE, SPADE, Jason.</li>
+            <li>Applications industrielles : logistique, production, simulation sociale.</li>
+          </ul>
+          <aside class="notes medium">
+            Orchestrateurs et annuaires (→ DF / AMS)</br>
+            Agent Management System (AMS) : gestion des agents et de leur interaction</br>
+            Directory Facilitator (DF) : annuaire des agents</br>
+            Messages structurés en JSON (→ ACL)</br>
+            Protocoles d'interaction (→ Request / Propose / Evaluate)</br>
+            N'est plus utilisé aujourd'hui -> passage en JSON mais garde les mêmes principes</br>
+          </aside>
+        </div>
+        <div style="flex: 1; text-align: left;">
+          <pre><code class="small">(ACLMessage
+  :performative REQUEST
+  :sender Agent_A
+  :receiver Agent_B
+  :ontology Weather-Ontology
+  :language FIPA-SL
+  :content "(temperature ?loc Paris)"
+  :conversation-id conv-12345
+)</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h3>Depuis 2023 : renaissance via LLMs</h3>
+      <ul class="medium">
+        <li>LLMs = nouvelle génération d'agents cognitifs.</li>
+        <li>Frameworks : AutoGen, MetaGPT, LangGraph.</li>
+        <li>Focus : orchestration, vérification, optimisation de workflows.</li>
+      </ul>
+      <aside class="notes medium">
+        Lier aux papiers récents (Talker–Reasoner, Meta-Prompting, AFLOW, ChatEval).
+      </aside>
+    </section>
+
+    <section>
+      <h2>3️⃣ Grands patterns d’architecture agentique</h2>
+      <aside class="notes">
+        Annonce : maintenant la partie cœur du cours — les patterns organisationnels.
+      </aside>
+    </section>
+
+    <section>
+      <h3>3.1 🧩 Superviseur / Orchestrateur</h3>
+      <img src="images/supervisor.svg" alt="Pattern Superviseur" style="max-width: 80%; margin: 1em auto; display: block;">
+      <aside class="notes">
+        Expliquer fonctionnement : superviseur reçoit requêtes, planifie, délègue.  
+        Avantages : contrôle global, logique simple.  
+        Inconvénients : single point of failure, risque de latence.
+      </aside>
+    </section>
+
+    <section>
+      <h4>Superviseur — Usage & Bonnes pratiques</h4>
+      <ul class="medium">
+        <li>Bon pour orchestration de tâches complexes nécessitant une vue globale.</li>
+        <li>Prévoir mécanismes de fallback et redondance.</li>
+        <li>Souvent combiné avec pattern évaluateur (critic) pour robustesse).</li>
+      </ul>
+      <aside class="notes medium">
+        Exemple concret : Meta-Prompting (LLM chef d'orchestre). Montrer schéma d'orchestration.
+      </aside>
+    </section>
+
+    <section>
+      <h3>3.2 🤝 Collaboratif</h3>
+      <img src="images/collaborative.svg" alt="Pattern Collaboratif" style="max-width: 80%; margin: 1em auto; display: block;">
+      <aside class="notes">
+        Agents échangent en peer-to-peer. Exemple AutoGen : roles coder, critic, user.  
+        Défis : allocation des tours, synchronisation d'état, coûts de calcul.
+      </aside>
+    </section>
+
+    <section>
+      <h4>Collaboratif — Usage & Bonnes pratiques</h4>
+      <ul class="medium">
+        <li>Idéal pour tâches nécessitant expertise multiple.</li>
+        <li>Contrôler la latence via limites de tours et règles d'arrêt.</li>
+        <li>Mettre en place un format de message commun pour cohérence.</li>
+      </ul>
+      <aside class="notes medium">
+        Mentionner trade-offs : qualité vs coût.
+      </aside>
+    </section>
+
+    <section>
+      <h3>3.3 ⚖️ Compétitif / Débat</h3>
+      <img src="images/judge.svg" alt="Pattern Compétitif / Débat" style="max-width: 80%; margin: 1em auto; display: block;">
+      <aside class="notes">
+        Utilisé pour évaluation, vérification, génération diversifiée. Exemple ChatEval.  
+        Nécessite un mécanisme de décision (judge/aggregator).
+      </aside>
+    </section>
+
+    <section>
+      <h4>Compétitif — Usage & limites</h4>
+      <ul class="medium">
+        <li>Permet d’explorer alternatives et réduire biais.</li>
+        <li>Mais peut générer cycles longs — définir critères de convergence.</li>
+      </ul>
+      <aside class="notes medium">
+        Plusieurs agents peuvent se disputer pour un même objectif, et le meilleur est choisi.</br>
+        Pas de collaboration entre agents.
+      </aside>
+    </section>
+
+    <section>
+      <h3>3.4 🧠 Dual / Talker–Reasoner</h3>
+      <img src="images/talker.svg" alt="Pattern Talker–Reasoner" style="max-width: 80%; margin: 1em auto; display: block;">
+      <aside class="notes">
+        S’inspire du System 1/2 humain. Talker = latence basse, Reasoner = planification approfondie.  
+        Exemple Sleep Coach papier Talker–Reasoner (2024).
+      </aside>
+    </section>
+
+    <section>
+      <h4>Talker–Reasoner — Usage</h4>
+      <ul class="medium">
+        <li>Bon pour interfaces utilisateur réactives + décisions sûres en arrière-plan.</li>
+        <li>Concevoir triggers pour appeler Reasoner (complexité, incohérence, nouvelle info).</li>
+      </ul>
+      <aside class="notes medium">
+        Discuter comment gérer la mémoire partagée et conflits d'état.</br>
+        Talker : latence basse, Reasoner : planification approfondie.</br>
+        Reasoner : calculs, vérifie la logique, explore différentes approches</br>
+        Talker : réagit rapidement et présente les résultats</br>
+      </aside>
+    </section>
+
+    <section>
+      <h3>3.6 🧭 Workflow / Recherche de solutions</h3>
+      <img src="images/workflow.svg" alt="Pattern Workflow / Recherche de solutions" style="max-width: 80%; margin: 1em auto; display: block;">
+      <aside class="notes">
+        AFLOW illustre l'optimisation de workflows (MCTS sur graphes d'actions).  
+        Utile pour pipelines complexes où meilleure séquence est non triviale.
+      </aside>
+    </section>
+
+    <section>
+      <h4>Workflow — Usage & limites</h4>
+      <ul class="medium">
+        <li>Automatisation de design de pipeline (LLM + outils).</li>
+        <li>Peut réduire intervention humaine mais augmente coût d’exécution.</li>
+      </ul>
+      <aside class="notes medium">
+        Discuter coût/performance et transfert entre modèles différents.
+      </aside>
+    </section>
+
+    <section>
+      <h2>4️⃣ MAS vs LLM</h2>
+      <aside class="notes">
+        Transition : présenter tableau comparatif et défis.
+      </aside>
+    </section>
+
+    <section>
+      <h3 style="margin-bottom: 100px;">Comparaison synthétique</h3>
+      <table class="medium">
+        <thead>
+          <tr><th>Critère</th><th>LLM</th><th>Système agentique</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Coût</td><td>Très élevé</td><td>Réparti et modulable</td></tr>
+          <tr><td>Explicabilité</td><td>Faible</td><td>Meilleure (rôles distincts)</td></tr>
+          <tr><td>Robustesse</td><td>Centralisée</td><td>Distribuée</td></tr>
+          <tr><td>Adaptabilité</td><td>Faible sans fine-tuning</td><td>Plus flexible</td></tr>
+        </tbody>
+      </table>
+      <aside class="notes">
+        Expliquer que le choix dépend de la tâche : un LLM peut suffire pour tâches textuelles, mais pas pour systèmes temps réel / distribués.
+      </aside>
+    </section>
+
+    <section>
+      <h3>Principaux défis du multi-agent</h3>
+      <ul class="medium">
+        <li>Communication & cohérence du contexte</li>
+        <li>Gestion de la mémoire partagée</li>
+        <li>Temps de réponse & coût d’exécution</li>
+        <li>Sécurité, auditabilité, conformité</li>
+      </ul>
+      <aside class="notes medium">
+        Parler de solutions : caches locaux, blackboard, consensus, audits, vérificateurs.
+      </aside>
+    </section>
+
+    <section>
+      <h2>5️⃣ Études de cas récents</h2>
+      <aside class="notes medium">
+        Présenter 4 cas : AutoGen, Meta-Prompting, ChatEval, AFLOW.
+      </aside>
+    </section>
+
+    <section>
+      <h3>AutoGen (Microsoft, 2023)</h3>
+      <ul class="medium">
+        <li>Framework multi-agent conversationnel.</li>
+        <li>Agents : Coder, Critic, User, Tool.</li>
+        <li>Pattern : Collaboratif + Évaluateur.</li>
+      </ul>
+      <aside class="notes medium">
+        Montrer code/usage simple si temps, ou expliquer log. Utile pour TP.
+      </aside>
+    </section>
+
+    <section>
+      <h3>Meta-Prompting (2024)</h3>
+      <ul class="medium">
+        <li>LLM orchestral : décompose tâches et délègue à experts.</li>
+        <li>Pattern : Superviseur / Orchestrateur.</li>
+        <li>Idée : Fresh-Eyes, zéro-shot decomposition.</li>
+      </ul>
+      <aside class="notes medium">
+        Souligner gains en précision mais coûts d’appels multiples.
+      </aside>
+    </section>
+
+    <section>
+      <h3>ChatEval (2023)</h3>
+      <ul class="medium">
+        <li>Evaluation multi-agent par débat (divers rôles).</li>
+        <li>Pattern : Compétitif / Débat.</li>
+        <li>Résultat : meilleure corrélation avec jugements humains.</li>
+      </ul>
+      <aside class="notes medium">
+        Montrer schéma de débat : rôles variés améliorent couverture d’erreurs.
+      </aside>
+    </section>
+
+    <section>
+      <h3>AFLOW (2024)</h3>
+      <ul class="medium">
+        <li>Optimisation automatique de workflows LLM via MCTS.</li>
+        <li>Pattern : Workflow / Recherche de solutions.</li>
+        <li>Avantage : rendre pipelines plus efficaces, coût réduit.</li>
+      </ul>
+      <aside class="notes medium">
+        Discuter du benchmarking et du transfert entre modèles (ex: petit modèle bat grand modèle avec workflow optimisé).
+      </aside>
+    </section>
+
+    <section>
+      <h2>6️⃣ Conclusion & perspectives</h2>
+      <aside class="notes medium">
+        Récapituler, ouvrir sur recherches & TP.
+      </aside>
+    </section>
+
+    <section>
+      <h3>Points clés</h3>
+      <ul class="medium">
+        <li>Patterns = briques de conception pour MAS modernes.</li>
+        <li>Choix de pattern dépend des contraintes (latence, coût, sécurité).</li>
+        <li>Hybrides LLM↔MAS : approche pragmatique dominante aujourd'hui.</li>
+      </ul>
+      <aside class="notes medium">
+        Résumer : pas de solution universelle. Insister sur ingénierie des compromis.
+      </aside>
+    </section>
+
+    <section>
+      <h3>Ouvertures & pistes de recherche</h3>
+      <ul class="medium">
+        <li>Combinaison dynamique de patterns</li>
+        <li>Apprentissage collectif et auto-organisation</li>
+        <li>Human-in-the-loop et gouvernance</li>
+        <li>Écosystèmes d’agents (LangGraph, CrewAI, AutoGen)</li>
+      </ul>
+      <aside class="notes medium">
+        Proposer TP : concevoir architecture hybride pour flotte de drones ou assistant métier.
+      </aside>
+    </section>
+
+    <section>
+      <h2>🙌 Merci — Questions ?</h2>
+      <p class="small">Discussion : quel pattern conviendrait le mieux à votre projet ?</p>
+      <aside class="notes medium">
+        Inviter questions, proposer envoi des slides/PDF, indiquer ressources et bibliographie possible.
+      </aside>
+    </section>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: true,
+    plugins: [],
+    showNotes: true
+  });
+</script>
+
+</body>
+</html>
