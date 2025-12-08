@@ -1,45 +1,51 @@
-# Systèmes Multi-Agents - Cours Master IUT
+# Architectures & patterns des systèmes agentiques — Master IA
 
-Cours complet sur les systèmes multi-agents construit avec [reveal.js](https://revealjs.com/).
+Présentation sur les architectures et patterns des systèmes multi-agents construite avec [reveal.js](https://revealjs.com/).
+
+**Intervenant :** Lucas BLIN
 
 ## 📚 Contenu du cours
 
-Ce cours couvre les concepts fondamentaux des systèmes multi-agents :
+### 🎯 Objectifs
 
-1. **Introduction / Présentation**
-   - Définition d'un agent
-   - Caractéristiques d'un agent intelligent
-   - Types d'agents (simple, autonome, cognitif)
-   - Systèmes multi-agents (SMA)
+- Comprendre ce qu'est un **système agentique** et ses motivations
+- Explorer les **grands patterns d'architecture** utilisés aujourd'hui
+- Analyser des **cas récents** (AutoGen, Meta-Prompting, ChatEval, AFLOW)
+- Comparer MAS et LLM monolithique ; envisager architectures hybrides
 
-2. **Contexte historique et fondements**
-   - Histoire et évolution des SMA
-   - Fondements théoriques
-   - Typologie des agents
-   - Modèle BDI (Belief-Desire-Intention)
-   - Environnements d'un SMA
-   - Communication, coordination, organisation
+### 📋 Plan du cours
 
-3. **Les grands patterns d'architecture agentique**
-   - Pattern Superviseur / Orchestrateur
-   - Pattern Collaboratif
-   - Pattern Compétitif / Débat
-   - Pattern Dual / Talker–Reasoner
-   - Pattern Évaluateur / Vérificateur
-   - Pattern Workflow / Recherche de solution
+1. **Introduction**
+   - Qu'est-ce qu'un agent ?
+   - Qu'est-ce qu'un système agentique (MAS) ?
+   - L'émergence de l'IA agentique moderne
+
+2. **Contexte historique & fondements**
+   - Les débuts (1980–2000) : Pionniers, Contract Net Protocol, Blackboard, BDI
+   - 2000–2020 : frameworks & normalisation (FIPA, JADE, SPADE, Jason)
+   - Depuis 2023 : renaissance via LLMs (AutoGen, MetaGPT, LangGraph)
+
+3. **Grands patterns d'architecture agentique**
+   - **3.1 Superviseur / Orchestrateur** : contrôle global, délégation de tâches
+   - **3.2 Collaboratif** : échanges peer-to-peer entre agents
+   - **3.3 Compétitif / Débat** : évaluation par débat et sélection
+   - **3.4 Dual / Talker–Reasoner** : séparation latence basse / planification approfondie
+   - **3.6 Workflow / Recherche de solutions** : optimisation de pipelines complexes
 
 4. **MAS vs LLM**
-   - Comparaison des approches
-   - Complémentarité et hybridation
+   - Comparaison synthétique (coût, explicabilité, robustesse, adaptabilité)
+   - Principaux défis du multi-agent
 
-5. **Implémentation - Cas concret**
-   - Exemple de code : Système de gestion de tâches
-   - Frameworks et outils
+5. **Études de cas récents**
+   - **AutoGen** (Microsoft, 2023) - Framework multi-agent conversationnel
+   - **Meta-Prompting** (2024) - LLM orchestral avec décomposition de tâches
+   - **ChatEval** (2023) - Évaluation multi-agent par débat
+   - **AFLOW** (2024) - Optimisation automatique de workflows LLM via MCTS
+   - **Principled instructions** (2024) - Optimisations des prompts
 
-6. **Conclusion**
+6. **Conclusion & perspectives**
    - Points clés
-   - Perspectives futures
-   - Ressources
+   - Ouvertures & pistes de recherche
 
 ## 🚀 Démarrage rapide
 
@@ -66,79 +72,16 @@ npm run dev
 
 La présentation sera accessible à `http://localhost:8000`
 
-### Alternative : HTML direct
+## 📖 Ressources et références
 
-Vous pouvez aussi ouvrir `index.html` directement dans votre navigateur, mais certaines fonctionnalités peuvent nécessiter un serveur local.
+### Articles scientifiques
 
-## ⌨️ Contrôles de navigation
-
-- **Flèches** : Naviguer entre les slides
-- **ESC** : Mode aperçu
-- **S** : Notes du présentateur
-- **F** : Plein écran
-- **B** : Pause / écran noir
-- **Espace** : Slide suivante
-- **Shift + Espace** : Slide précédente
-
-## 📖 Structure pédagogique
-
-Le cours est conçu pour une durée de **2 heures** et comprend :
-
-- **Explications théoriques** avec définitions claires
-- **Exemples concrets** et analogies
-- **Schémas et diagrammes** pour visualiser les concepts
-- **Exemples de code** pour l'implémentation
-- **Exercices pratiques** (slides optionnelles)
-- **QCM** pour vérifier la compréhension
-
-## 🎨 Personnalisation
-
-### Thèmes
-
-Modifiez le thème en changeant le lien dans `index.html` :
-
-```html
-<!-- Thèmes disponibles : black, white, league, beige, sky, night, serif, simple, solarized -->
-<link rel="stylesheet" href="node_modules/reveal.js/dist/theme/white.css" id="theme">
-```
-
-### Ajouter des slides
-
-Éditez `index.html` et ajoutez de nouveaux éléments `<section>` dans le conteneur `<div class="slides">`.
-
-### Styling
-
-Personnalisez l'apparence en éditant `css/custom.css`.
-
-## ✨ Fonctionnalités
-
-- ✅ Design responsive
-- ✅ Mise en évidence de la syntaxe du code
-- ✅ Support des notes du présentateur
-- ✅ Support Markdown (via plugins)
-- ✅ Effets de transition multiples
-- ✅ Slides verticales (imbriquées)
-- ✅ Fragments animés pour la progression pédagogique
-- ✅ Tableaux stylisés
-- ✅ Boxes de mise en évidence
-
-## 📝 Notes pédagogiques
-
-- Les slides utilisent des **fragments** pour révéler progressivement le contenu
-- Les **slides verticales** permettent de détailler certains concepts
-- Les **exemples de code** sont prêts à être exécutés
-- Les **exercices** sont disponibles en fin de présentation
-
-## 🔗 Ressources
-
-- [Documentation Reveal.js](https://revealjs.com/)
-- [Exemples Reveal.js](https://revealjs.com/examples/)
-- [Thèmes Reveal.js](https://revealjs.com/themes/)
-- [JADE Framework](https://jade.tilab.com/)
-- [LangChain Documentation](https://python.langchain.com/)
-- [CrewAI](https://www.crewai.com/)
+- **AutoGen** : [https://arxiv.org/pdf/2308.08155](https://arxiv.org/pdf/2308.08155)
+- **Meta-Prompting** : [https://arxiv.org/pdf/2401.12954](https://arxiv.org/pdf/2401.12954)
+- **ChatEval** : [https://arxiv.org/pdf/2308.07201](https://arxiv.org/pdf/2308.07201)
+- **AFLOW** : [https://arxiv.org/pdf/2410.10762](https://arxiv.org/pdf/2410.10762)
+- **Principled Instructions** : [https://arxiv.org/pdf/2312.16171](https://arxiv.org/pdf/2312.16171)
 
 ## 📄 Licence
 
 MIT
-
