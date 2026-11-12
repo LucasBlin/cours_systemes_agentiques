@@ -146,6 +146,17 @@
         Ces trois idées reviennent dans les patterns du chapitre 3 : le tableau noir comme mémoire partagée,
         le Contract Net comme délégation par un superviseur, BDI comme ancêtre des agents qui planifient.
         Citer Brooks (subsumption) si besoin.
+        <p><strong>BDI (Belief–Desire–Intention).</strong> Vient de la philosophie du raisonnement pratique de Bratman (1987), formalisé par Rao &amp; Georgeff (1991, puis « BDI Agents: From Theory to Practice », 1995).</p>
+        <ul>
+          <li><em>Croyances</em> : ce que l'agent tient pour vrai sur le monde, éventuellement faux ou incomplet.</li>
+          <li><em>Désirs</em> : les états qu'il voudrait atteindre, parfois contradictoires entre eux.</li>
+          <li><em>Intentions</em> : les désirs qu'il choisit de poursuivre, avec un plan. Il s'y engage et ne les remet en cause que si ses croyances changent.</li>
+          <li>Boucle : percevoir → mettre à jour les croyances → générer des options → retenir des intentions → exécuter une étape du plan.</li>
+          <li>Implémentations : PRS, dMARS, JACK, AgentSpeak / Jason.</li>
+          <li>Parallèle LLM : contexte et mémoire ≈ croyances, objectif utilisateur ≈ désirs, plan ou todo-list ≈ intentions. La différence : en BDI, les plans sont écrits à la main dans une bibliothèque ; un LLM les génère.</li>
+        </ul>
+        <p><strong>Jacques Ferber</strong> (Paris 6 puis LIRMM Montpellier) : « Les systèmes multi-agents, vers une intelligence collective » (1995), la référence francophone. Un agent y est une entité autonome qui perçoit et agit dans un environnement, communique avec d'autres agents et n'en a qu'une vision partielle. Il propose aussi le modèle organisationnel AGR (Agent / Groupe / Rôle) et la plateforme MadKit : on pense l'organisation avant les agents, comme dans nos patterns.</p>
+        <p><strong>Wooldridge &amp; Jennings</strong>, « Intelligent Agents: Theory and Practice » (1995) : la définition la plus citée. Notion faible d'agent = quatre propriétés : <em>autonomie</em> (agit sans intervention humaine directe), <em>réactivité</em> (répond aux changements de l'environnement), <em>pro-activité</em> (prend l'initiative pour atteindre ses buts), <em>capacité sociale</em> (communique avec d'autres agents). Notion forte : on le décrit en plus avec des états mentaux, c'est-à-dire BDI. Wooldridge a ensuite écrit le manuel de référence « An Introduction to MultiAgent Systems » (2002).</p>
       </aside>
 </section>
 <section>
@@ -171,7 +182,18 @@
 )</code></pre>
 </div>
 </div>
-<aside class="notes medium">FIPA définit des standards de communication et de gestion des agents. Le performatif porte l'intention : query-ref demande une valeur (ici la température à Paris), alors que request demande l'exécution d'une action. Le coût d'écriture des règles et des ontologies explique en partie pourquoi ces systèmes sont restés cantonnés à des niches.</aside>
+<aside class="notes medium">FIPA définit des standards de communication et de gestion des agents. Le performatif porte l'intention : query-ref demande une valeur (ici la température à Paris), alors que request demande l'exécution d'une action. Le coût d'écriture des règles et des ontologies explique en partie pourquoi ces systèmes sont restés cantonnés à des niches.
+        <p><strong>FIPA</strong> (Foundation for Intelligent Physical Agents) : consortium créé en 1996, rattaché à l'IEEE en 2005. Il standardise la communication entre agents et leur gestion sur une plateforme.</p>
+        <p><strong>FIPA ACL</strong> (Agent Communication Language) succède à KQML et s'appuie sur la théorie des actes de langage (Austin, Searle) : un message est une action. Il porte :</p>
+        <ul>
+          <li>un <em>performatif</em> qui dit l'intention : inform, request, query-ref, cfp (appel d'offres), propose, accept-proposal, refuse, failure… ;</li>
+          <li>des champs d'enveloppe : sender, receiver, conversation-id, reply-with / in-reply-to ;</li>
+          <li>un <em>contenu</em> dans un langage formel (FIPA-SL), interprété grâce à une <em>ontologie</em> partagée ;</li>
+          <li>un <em>protocole</em> d'interaction : fipa-request, fipa-query, fipa-contract-net (le Contract Net de Smith, normalisé).</li>
+        </ul>
+        <p>FIPA définit aussi la plateforme : AMS (registre des agents), DF (Directory Facilitator, « pages jaunes » où un agent publie ses services) et un transport de messages. Le DF annonce l'Agent Card d'A2A ; le contenu formel + ontologie est ce que le LLM rend inutile, puisqu'il comprend le langage naturel.</p>
+        <p><strong>JADE</strong> (Java Agent DEvelopment Framework) : développé par Telecom Italia, open source depuis 2000, l'implémentation de FIPA la plus utilisée. Des conteneurs hébergent les agents ; le conteneur principal fournit AMS et DF. Un agent est une classe Java dont on code les comportements (OneShotBehaviour, CyclicBehaviour…) qui envoient et reçoivent des ACLMessage. Outils graphiques fournis, dont le Sniffer qui affiche les échanges. Alternatives : SPADE (Python, sur XMPP) et Jason (interpréteur AgentSpeak, donc BDI).</p>
+      </aside>
 </section>
 <section>
 <h3>Depuis 2023 : renaissance via les LLM</h3>
