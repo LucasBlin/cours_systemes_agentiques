@@ -1,467 +1,713 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="fr">
 <head>
-<meta charset="utf-8" />
+<meta charset="utf-8"/>
 <title>Architectures et patterns des systèmes agentiques — Master IA</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/theme/black.css" id="theme">
-
-<style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
-  svg { max-width: 620px; margin: 14px 0; background: #111; border-radius: 8px; }
-  svg text { fill: #fff; font-size: 13px; font-family: inherit; }
-  svg circle, svg rect, svg line, svg polygon { stroke: #fff; stroke-width: 1.2; fill: none; }
-  .small { font-size: 0.9rem; color: #ccc; }
-  .medium { font-size: 2rem; color: #ccc; }
-  table { border-collapse: collapse; width: 100%; }
-  table th, table td { padding: 6px 8px; text-align: left; }
-  .note-strong { font-weight: 600; color: #fff; }
-</style>
-</head>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="node_modules/reveal.js/dist/reveal.css" rel="stylesheet"/>
+<link href="node_modules/reveal.js/dist/theme/black.css" id="theme" rel="stylesheet"/>
+<link href="css/custom.css" rel="stylesheet"/></head>
 <body>
-
+<svg class="defs" aria-hidden="true"><defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#101010"/></marker>
+</defs></svg>
 <div class="reveal">
-  <div class="slides">
-
-    <section>
-      <h3>🧭 Architectures & patterns des systèmes agentiques</h3>
-      <p class="small">Intervenant : Lucas BLIN</p>
-    </section>
-
-    <section>
-      <h3>🎯 Objectifs du cours</h3>
-      <ul class="medium">
-        <li>Comprendre ce qu’est un <strong>système agentique</strong> et ses motivations.</li>
-        <li>Explorer les <strong>grands patterns d’architecture</strong> utilisés aujourd’hui.</li>
-        <li>Analyser des <strong>cas récents</strong> (AutoGen, Meta-Prompting, ChatEval, AFLOW).</li>
-        <li>Comparer MAS et LLM monolithique&nbsp;; envisager architectures hybrides.</li>
-      </ul>
-      <aside class="notes small">
-        Patterns organisationnels (superviseur, collaboratif, débat, etc.) </br>
-        Non sur l'implémentation interne d'un agent (BDI, ReAct).
+<div class="slides">
+<section class="cover" data-background-color="#ff5a00">
+<h1>Architectures &amp; patterns des systèmes agentiques</h1>
+<p class="small">MASTER IA  /  LUCAS BLIN</p>
+<aside class="notes medium">
+        Se présenter et situer la séance : premier temps d'une séquence en trois parties, ce cours, le TP Mastra, puis le cours sur MCP et A2A. Annoncer le fil rouge : savoir choisir une architecture et justifier ce choix par une mesure.
       </aside>
-    </section>
-
-    <section>
-      <h2>🗂️ Plan</h2>
-      <ol>
-        <li>Introduction</li>
-        <li>Contexte historique</li>
-        <li>Patterns d’architecture agentique</li>
-        <li>MAS vs LLM</li>
-        <li>Études de cas récents</li>
-        <li>Conclusion & ouvertures</li>
-      </ol>
-    </section>
-
-    <section>
-      <h2>1️⃣ Introduction</h2>
-      <aside class="notes medium">
-        Transition vers les définitions. Rappeler distinction agent / système agentique.
+</section>
+<section>
+<h3>Objectifs du cours</h3>
+<ul class="medium">
+<li><strong>Définir</strong> un agent, un agent LLM et un système multi-agent.</li>
+<li><strong>Reconnaître</strong> les grands patterns d’architecture et leurs coûts.</li>
+<li><strong>Analyser</strong> des travaux récents : Meta-Prompting, AutoGen, ChatEval, Talker–Reasoner, AFlow, Self-Refine.</li>
+<li><strong>Choisir</strong> entre un agent et plusieurs, selon la tâche et le budget, et le justifier par une mesure.</li>
+</ul>
+<aside class="notes small">
+        Le cours porte sur les patterns organisationnels (superviseur, collaboratif, débat, etc.),
+        pas sur l'implémentation interne d'un agent (BDI, ReAct). Il prépare le TP Mastra, puis le cours suivant sur MCP et A2A.
       </aside>
-    </section>
-
-    <section>
-      <h3>Qu’est-ce qu’un agent ?</h3>
-      <div style="display: flex; gap: 2em; align-items: flex-start;">   
-        <div style="flex: 1;margin-top: 100px;">
-          <ul class="medium">
-            <li>Entité autonome capable de percevoir, raisonner, agir.</li>
-            <li>Interactif : avec l’environnement, d’autres agents, ou humains.</li>
-            <li>Exemples : robot, assistant conversationnel, module LLM spécialisé.</li>
-          </ul>
-        </div>
-        <div style="flex: 1;">
-            <img src="images/agent.svg" alt="Agent" style="max-width: 100%; height: auto;">
-        </div>
-      </div>
-      <aside class="notes medium">  
-        mémoire + objectifs + raisonnement + décision autonome </br>
-        il “comprend” et planifie, pas seulement “réagit”</br>
+</section>
+<section>
+<h2>Plan</h2>
+<ol><li>Introduction</li><li>Histoire et fondements</li><li>Patterns et études de cas</li><li>Choisir une architecture</li><li>Conclusion et passage au TP</li></ol>
+<aside class="notes medium">
+        Le chapitre 3 occupe l'essentiel de la séance : six patterns, chacun présenté en trois slides (schéma, fiche, étude de cas). Les chapitres 1 et 2 posent le vocabulaire ; le chapitre 4 donne la règle de décision réutilisée en TP.
       </aside>
-    </section>
-
-    <section>
-      <h3>Qu’est-ce qu’un système agentique (MAS) ?</h3>
-      <ul class="medium">
-        <li>Ensemble d’agents interagissant pour un objectif collectif.</li>
-        <li>Propriétés recherchées : modularité, scalabilité, robustesse.</li>
-        <li>Usages : robotique multi-agent, orchestration d’outils, simulations.</li>
-      </ul>
-      <aside class="notes medium">
-        Expliquer pourquoi on préfère MAS pour systèmes distribués ou hétérogènes.</br>
-        1. Gros problème → plusieurs petits problèmes indépendants → plusieurs agents</br>
-        2. Chaque agent peut décider et agir sans coordination centrale continue. <br/>
-        3. Ajouter un agent = augmenter la capacité du système, sans tout reconstruire. <br/>
-        4. Un agent Python + un agent Java + un agent LLM + un agent robot = OK. <br/>
-        5. Pas de single point of failure : si un agent tombe, possibilité de balancing <br/>
+</section>
+<section class="chapter" data-background-color="#ff5a00">
+<h2><span class="chapter-number">01</span><span>Introduction</span></h2>
+<aside class="notes medium">
+        Transition vers les définitions. Rappeler la distinction agent / système agentique.
       </aside>
-    </section>
-
-    <section>
-      <h3>L’émergence de l’IA agentique moderne</h3>
-      <ul class="medium">
-        <li>LLMs comme composants cognitifs.</li>
-        <li>Frameworks récents réintroduisent patterns MAS: AutoGen, LangGraph, CrewAI.</li>
-        <li>Objectif : orchestrer, corriger, spécialiser — plutôt que centraliser tout dans un méga-modèle.</li>
-      </ul>
-      <aside class="notes medium">
-        Donner une phrase sur la tendance 2023–2025 : hybridation LLM↔MAS.</br>
-        Un LLM (raisonnement + connaissance)</br>
-        Une mémoire externe (vector store, notes, logs)</br>
-        Une couche MAS (coordination, protocole, rôles, supervision)</br>
+</section>
+<section>
+<h3>Qu’est-ce qu’un agent ?</h3>
+<div style="display: flex; gap: 2em; align-items: center;">
+<div style="flex: 1;">
+<ul class="medium"><li>Une entité qui perçoit son environnement et agit avec une certaine autonomie.</li><li>Elle poursuit des objectifs et peut interagir avec des outils, des humains ou d’autres agents.</li><li>Exemples : robot autonome, agent logiciel, assistant doté d’outils.</li></ul>
+</div>
+<div style="flex: 1.2;">
+<svg class="dg" viewBox="0 0 640 320" role="img" aria-label="Boucle d’un agent : l’environnement fournit des observations, l’agent perçoit, décide puis agit, et ses actions modifient l’environnement.">
+<rect class="frame" x="2" y="178" width="636" height="104" rx="6"/>
+<path class="edge" d="M245 70 V125 H95 V200" marker-end="url(#ar)"/><path class="flow" d="M245 70 V125 H95 V200"/>
+<path class="edge" d="M180 230 H235" marker-end="url(#ar)"/><path class="flow" d="M180 230 H235"/>
+<path class="edge" d="M405 230 H460" marker-end="url(#ar)"/><path class="flow" d="M405 230 H460"/>
+<path class="edge" d="M545 200 V125 H395 V70" marker-end="url(#ar)"/><path class="flow" d="M545 200 V125 H395 V70"/>
+<rect class="dark" x="195" y="10" width="250" height="60" rx="6"/><text x="320" y="40">Environnement</text>
+<rect class="accent" x="10" y="200" width="170" height="60" rx="6"/><text x="95" y="230">Percevoir</text>
+<rect class="dark" x="235" y="200" width="170" height="60" rx="6"/><text x="320" y="230">Décider</text>
+<rect class="accent" x="460" y="200" width="170" height="60" rx="6"/><text x="545" y="230">Agir</text>
+<text class="c" x="120" y="103">observations</text><text class="c" x="520" y="103">actions</text>
+<text class="c" x="320" y="302">agent</text>
+</svg>
+</div>
+</div>
+<aside class="notes medium">L’autonomie et les capacités de raisonnement varient selon le système. Un modèle de langage seul n’est pas nécessairement un agent.</aside>
+</section>
+<section>
+<h3>Un agent LLM, concrètement</h3>
+<svg class="dg" viewBox="0 0 1180 320" role="img" aria-label="Un agent LLM : l’utilisateur envoie une demande au LLM, qui appelle des outils et observe leurs résultats, lit et écrit dans une mémoire, et boucle jusqu’à pouvoir répondre.">
+<path class="edge" d="M170 150 H470" marker-end="url(#ar)"/><path class="flow" d="M170 150 H470"/>
+<path class="edge" d="M470 190 H170" marker-end="url(#ar)"/>
+<path class="edge" d="M710 150 H835 V75 H960" marker-end="url(#ar)" marker-start="url(#ar)"/><path class="flow" d="M710 150 H835 V75 H960"/>
+<path class="edge" d="M710 190 H835 V265 H960" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<path class="edge dash" d="M650 120 V52 H530 V120" marker-end="url(#ar)"/>
+<rect class="soft" x="1" y="135" width="169" height="70" rx="6"/><text class="d" x="85" y="170">Utilisateur</text>
+<rect class="accent" x="470" y="120" width="240" height="100" rx="6"/><text x="590" y="157">LLM</text><text class="s" x="590" y="185">raisonne, choisit l’action</text>
+<rect class="dark" x="960" y="40" width="219" height="70" rx="6"/><text x="1070" y="63">Outils</text><text class="s" x="1070" y="89">web, code, API</text>
+<rect class="dark" x="960" y="230" width="219" height="70" rx="6"/><text x="1070" y="253">Mémoire</text><text class="s" x="1070" y="279">historique, notes, vecteurs</text>
+<text class="c" x="320" y="130">demande</text><text class="c" x="320" y="212">réponse</text>
+<text class="c" x="835" y="48">appel → observation</text><text class="c" x="835" y="292">lire / écrire</text>
+<text class="c" x="590" y="30">boucle : recommencer ou répondre</text>
+</svg>
+<ul class="medium">
+<li>Le modèle <strong>décide</strong> quand appeler un outil ; l’application l’exécute.</li>
+<li>Un système multi-agent ajoute une couche de coordination : rôles, protocole, supervision.</li>
+</ul>
+<aside class="notes medium">
+        Quatre ingrédients : un LLM (raisonnement et génération), des outils, une mémoire, une boucle raisonner → appeler → observer.
+        C'est ce que les étudiants manipulent en TP : l'agent Chercheur de Mastra reçoit un outil de recherche web.
       </aside>
-    </section>
-
-    <section>
-      <h2>2️⃣ Contexte historique & fondements</h2>
-      <aside class="notes">
-        Parcours historique rapide : montrer continuité des idées.
+</section>
+<section>
+<h3>Qu’est-ce qu’un système multi-agent ?</h3>
+<ul class="medium">
+<li>Un ensemble d’agents autonomes qui interagissent dans un environnement partagé, avec des objectifs communs ou distincts.</li>
+<li>Abréviations : <strong>SMA</strong> en français, MAS (<em>multi-agent system</em>) en anglais.</li>
+<li>Propriétés recherchées : modularité, passage à l’échelle, robustesse.</li>
+<li>Usages : robotique, orchestration d’outils, simulations.</li>
+</ul>
+<aside class="notes medium">La modularité et la robustesse sont des objectifs de conception, pas des garanties. Une architecture centralisée peut conserver un point de défaillance unique.</aside>
+</section>
+<section class="chapter" data-background-color="#ff5a00">
+<h2><span class="chapter-number">02</span><span>Histoire &amp; fondements</span></h2>
+<aside class="notes">
+        Parcours historique rapide : montrer la continuité des idées.
       </aside>
-    </section>
-
-    <section>
-      <h3>Les débuts (1980–2000)</h3>
-      <div style="display: flex; gap: 2em; align-items: flex-start;">
-        <div style="flex: 1;">
-      <ul class="medium">
-        <li>Pionniers : Ferber, Wooldridge, Jennings.</li>
-        <li>Concepts : Contract Net Protocol, Blackboard, BDI.</li>
-        <li>Vision : autonomie, coopération, règles de coordination.</li>
-      </ul>
-      </div>
-      <div style="flex: 1;">
-        <img src="images/papers/blackboard.PNG" alt="Frameworks" style="max-width: 100%; height: auto;">
-        <p class="small">https://arxiv.org/pdf/2507.01701</p>
-      </div>
-      </div>
-      <aside class="notes medium">
-        Citer Brooks (subsumption) si besoin, et expliquer naissance des protocoles de coordination.
+</section>
+<section>
+<h3>Quarante ans en une frise</h3>
+<svg class="dg" viewBox="0 0 1180 150" role="img" aria-label="Frise : 1980 tableau noir et Contract Net, 1995 BDI, 1997 à 2002 FIPA ACL et JADE, 2023 AutoGen et LangGraph, 2024 MCP, 2025 A2A.">
+<path class="edge" d="M40 62 H1140"/>
+<circle class="dark" cx="100" cy="62" r="10"/><text class="l" x="100" y="28">1980</text><text class="c" x="100" y="96">Tableau noir</text><text class="c" x="100" y="120">Contract Net</text>
+<circle class="dark" cx="296" cy="62" r="10"/><text class="l" x="296" y="28">1995</text><text class="c" x="296" y="96">BDI</text><text class="c" x="296" y="120">Ferber, Wooldridge</text>
+<circle class="dark" cx="492" cy="62" r="10"/><text class="l" x="492" y="28">1997–2002</text><text class="c" x="492" y="96">FIPA ACL</text><text class="c" x="492" y="120">JADE</text>
+<circle class="accent" cx="688" cy="62" r="10"/><text class="l" x="688" y="28">2023</text><text class="c" x="688" y="96">AutoGen, MetaGPT</text><text class="c" x="688" y="120">LangGraph, CrewAI</text>
+<circle class="accent" cx="884" cy="62" r="10"/><text class="l" x="884" y="28">2024</text><text class="c" x="884" y="96">MCP</text><text class="c" x="884" y="120">agent ↔ outils</text>
+<circle class="accent" cx="1080" cy="62" r="10"/><text class="l" x="1080" y="28">2025</text><text class="c" x="1080" y="96">A2A</text><text class="c" x="1080" y="120">agent ↔ agent</text>
+</svg>
+<ul class="medium">
+<li><strong>1980–2000</strong> : les idées. Mémoire partagée, délégation, raisonnement sur les buts.</li>
+<li><strong>2000–2020</strong> : la normalisation, et ses limites.</li>
+<li><strong>Depuis 2023</strong> : le LLM remplace les règles écrites à la main.</li>
+</ul>
+<aside class="notes medium">
+        Fil rouge du chapitre : les patterns d'aujourd'hui sont ceux des années 1980, seul le moteur de raisonnement a changé.
+        Les trois slides suivantes détaillent chaque période.
       </aside>
-    </section>
-
-    <section>
-      <h3>2000–2020 : frameworks & normalisation</h3>
-      <div style="display: flex; gap: 2em; align-items: flex-start;">
-        <div style="flex: 1;">
-          <ul class="medium">
-            <li>Standards : FIPA.</li>
-            <li>Implémentations : JADE, SPADE, Jason.</li>
-            <li>Applications industrielles : logistique, production, simulation sociale.</li>
-          </ul>
-          <aside class="notes medium">
-            Orchestrateurs et annuaires (→ DF / AMS)</br>
-            Agent Management System (AMS) : gestion des agents et de leur interaction</br>
-            Directory Facilitator (DF) : annuaire des agents</br>
-            Messages structurés en JSON (→ ACL)</br>
-            Protocoles d'interaction (→ Request / Propose / Evaluate)</br>
-            N'est plus utilisé aujourd'hui -> passage en JSON mais garde les mêmes principes</br>
-          </aside>
-        </div>
-        <div style="flex: 1; text-align: left;">
-          <pre><code class="small">(ACLMessage
-  :performative REQUEST
+</section>
+<section>
+<h3>Les débuts (1980–2000)</h3>
+<ul class="medium">
+<li><strong>Tableau noir</strong> (Hearsay-II, 1980) : des spécialistes lisent et écrivent dans une mémoire commune.</li>
+<li><strong>Contract Net</strong> (Smith, 1980) : un gestionnaire lance un appel d’offres, les agents répondent, il attribue la tâche.</li>
+<li><strong>BDI</strong> (Rao &amp; Georgeff, 1995) : un agent raisonne sur ses croyances, désirs et intentions.</li>
+<li>Synthèses de référence : Ferber (1995), Wooldridge &amp; Jennings (1995).</li>
+</ul>
+<p class="small">Le tableau noir revient aujourd’hui avec les LLM : <a href="https://arxiv.org/pdf/2507.01701" rel="noopener noreferrer" target="_blank">Han &amp; Zhang, 2025 ↗</a></p>
+<aside class="notes medium">
+        Ces trois idées reviennent dans les patterns du chapitre 3 : le tableau noir comme mémoire partagée,
+        le Contract Net comme délégation par un superviseur, BDI comme ancêtre des agents qui planifient.
+        Citer Brooks (subsumption) si besoin.
+      </aside>
+</section>
+<section>
+<h3>2000–2020 : frameworks &amp; normalisation</h3>
+<div style="display: flex; gap: 2em; align-items: flex-start;">
+<div style="flex: 1;">
+<ul class="medium">
+<li>Standard : FIPA (langage ACL, protocoles).</li>
+<li>Plateformes : JADE, SPADE, Jason.</li>
+<li>Usages industriels : logistique, production, simulation.</li>
+<li>Limite : des agents aux règles écrites à la main, qui ne comprennent pas la langue naturelle.</li>
+</ul>
+</div>
+<div style="flex: 1; text-align: left;">
+<pre><code>(query-ref
   :sender Agent_A
   :receiver Agent_B
-  :ontology Weather-Ontology
-  :language FIPA-SL
-  :content "(temperature ?loc Paris)"
+  :content "((iota ?t (temperature Paris ?t)))"
+  :language fipa-sl
+  :ontology weather-ontology
+  :protocol fipa-query
   :conversation-id conv-12345
 )</code></pre>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <h3>Depuis 2023 : renaissance via LLMs</h3>
-      <ul class="medium">
-        <li>LLMs = nouvelle génération d'agents cognitifs.</li>
-        <li>Frameworks : AutoGen, MetaGPT, LangGraph.</li>
-        <li>Focus : orchestration, vérification, optimisation de workflows.</li>
-      </ul>
-      <aside class="notes medium">
-        Lier aux papiers récents (Talker–Reasoner, Meta-Prompting, AFLOW, ChatEval).
-      </aside>
-    </section>
-
-    <section>
-      <h2>3️⃣ Grands patterns d’architecture agentique</h2>
-      <aside class="notes">
-        Annonce : maintenant la partie cœur du cours — les patterns organisationnels.
-      </aside>
-    </section>
-
-    <section>
-      <h3>3.1 🧩 Superviseur / Orchestrateur</h3>
-      <img src="images/supervisor.svg" alt="Pattern Superviseur" style="max-width: 80%; margin: 1em auto; display: block;">
-      <aside class="notes">
-        Expliquer fonctionnement : superviseur reçoit requêtes, planifie, délègue.  
-        Avantages : contrôle global, logique simple.  
-        Inconvénients : single point of failure, risque de latence.
-      </aside>
-    </section>
-
-    <section>
-      <h4>Superviseur — Usage & Bonnes pratiques</h4>
-      <ul class="medium">
-        <li>Bon pour orchestration de tâches complexes nécessitant une vue globale.</li>
-        <li>Prévoir mécanismes de fallback et redondance.</li>
-        <li>Souvent combiné avec pattern évaluateur (critic) pour robustesse).</li>
-      </ul>
-      <aside class="notes medium">
-        Exemple concret : Meta-Prompting (LLM chef d'orchestre). Montrer schéma d'orchestration.
-      </aside>
-    </section>
-
-    <section>
-      <h3>3.2 🤝 Collaboratif</h3>
-      <img src="images/collaborative.svg" alt="Pattern Collaboratif" style="max-width: 80%; margin: 1em auto; display: block;">
-      <aside class="notes">
-        Agents échangent en peer-to-peer. Exemple AutoGen : roles coder, critic, user.  
-        Défis : allocation des tours, synchronisation d'état, coûts de calcul.
-      </aside>
-    </section>
-
-    <section>
-      <h4>Collaboratif — Usage & Bonnes pratiques</h4>
-      <ul class="medium">
-        <li>Idéal pour tâches nécessitant expertise multiple.</li>
-        <li>Contrôler la latence via limites de tours et règles d'arrêt.</li>
-        <li>Mettre en place un format de message commun pour cohérence.</li>
-      </ul>
-      <aside class="notes medium">
-        Mentionner trade-offs : qualité vs coût.
-      </aside>
-    </section>
-
-    <section>
-      <h3>3.3 ⚖️ Compétitif / Débat</h3>
-      <img src="images/judge.svg" alt="Pattern Compétitif / Débat" style="max-width: 80%; margin: 1em auto; display: block;">
-      <aside class="notes">
-        Utilisé pour évaluation, vérification, génération diversifiée. Exemple ChatEval.  
-        Nécessite un mécanisme de décision (judge/aggregator).
-      </aside>
-    </section>
-
-    <section>
-      <h4>Compétitif — Usage & limites</h4>
-      <ul class="medium">
-        <li>Permet d’explorer alternatives et réduire biais.</li>
-        <li>Mais peut générer cycles longs — définir critères de convergence.</li>
-      </ul>
-      <aside class="notes medium">
-        Plusieurs agents peuvent se disputer pour un même objectif, et le meilleur est choisi.</br>
-        Pas de collaboration entre agents.
-      </aside>
-    </section>
-
-    <section>
-      <h3>3.4 🧠 Dual / Talker–Reasoner</h3>
-      <img src="images/talker.svg" alt="Pattern Talker–Reasoner" style="max-width: 80%; margin: 1em auto; display: block;">
-      <aside class="notes">
-        S’inspire du System 1/2 humain. Talker = latence basse, Reasoner = planification approfondie.  
-        Exemple Sleep Coach papier Talker–Reasoner (2024).
-      </aside>
-    </section>
-
-    <section>
-      <h4>Talker–Reasoner — Usage</h4>
-      <ul class="medium">
-        <li>Bon pour interfaces utilisateur réactives + décisions sûres en arrière-plan.</li>
-        <li>Concevoir triggers pour appeler Reasoner (complexité, incohérence, nouvelle info).</li>
-      </ul>
-      <aside class="notes medium">
-        Discuter comment gérer la mémoire partagée et conflits d'état.</br>
-        Talker : latence basse, Reasoner : planification approfondie.</br>
-        Reasoner : calculs, vérifie la logique, explore différentes approches</br>
-        Talker : réagit rapidement et présente les résultats</br>
-      </aside>
-    </section>
-
-    <section>
-      <h3>3.6 🧭 Workflow / Recherche de solutions</h3>
-      <img src="images/workflow.svg" alt="Pattern Workflow / Recherche de solutions" style="max-width: 80%; margin: 1em auto; display: block;">
-      <aside class="notes">
-        AFLOW illustre l'optimisation de workflows (MCTS sur graphes d'actions).  
-        Utile pour pipelines complexes où meilleure séquence est non triviale.
-      </aside>
-    </section>
-
-    <section>
-      <h4>Workflow — Usage & limites</h4>
-      <ul class="medium">
-        <li>Automatisation de design de pipeline (LLM + outils).</li>
-        <li>Peut réduire intervention humaine mais augmente coût d’exécution.</li>
-      </ul>
-      <aside class="notes medium">
-        Discuter coût/performance et transfert entre modèles différents.
-      </aside>
-    </section>
-
-    <section>
-      <h2>4️⃣ MAS vs LLM</h2>
-      <aside class="notes">
-        Transition : présenter tableau comparatif et défis.
-      </aside>
-    </section>
-
-    <section>
-      <h3 style="margin-bottom: 100px;">Comparaison synthétique</h3>
-      <table class="medium">
-        <thead>
-          <tr><th>Critère</th><th>LLM</th><th>Système agentique</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Coût</td><td>Très élevé</td><td>Réparti et modulable</td></tr>
-          <tr><td>Explicabilité</td><td>Faible</td><td>Meilleure (rôles distincts)</td></tr>
-          <tr><td>Robustesse</td><td>Centralisée</td><td>Distribuée</td></tr>
-          <tr><td>Adaptabilité</td><td>Faible sans fine-tuning</td><td>Plus flexible</td></tr>
-        </tbody>
-      </table>
-      <aside class="notes">
-        Expliquer que le choix dépend de la tâche : un LLM peut suffire pour tâches textuelles, mais pas pour systèmes temps réel / distribués.
-      </aside>
-    </section>
-
-    <section>
-      <h3>Principaux défis du multi-agent</h3>
-      <ul class="medium">
-        <li>Communication & cohérence du contexte</li>
-        <li>Gestion de la mémoire partagée</li>
-        <li>Temps de réponse & coût d’exécution</li>
-        <li>Sécurité, auditabilité, conformité</li>
-      </ul>
-      <aside class="notes medium">
-        Parler de solutions : caches locaux, blackboard, consensus, audits, vérificateurs.
-      </aside>
-    </section>
-
-    <section>
-      <h2>5️⃣ Études de cas récents</h2>
-      <aside class="notes medium">
-        Présenter 4 cas : AutoGen, Meta-Prompting, ChatEval, AFLOW.
-      </aside>
-    </section>
-
-    <section>
-      <h3>AutoGen (Microsoft, 2023)</h3>
-      <ul class="medium">
-        <li>Framework multi-agent conversationnel.</li>
-        <li>Agents : Coder, Critic, User, Tool.</li>
-        <li>Pattern : Collaboratif + Évaluateur.</li>
-      </ul>
-      <a href="https://arxiv.org/pdf/2308.08155" target="_blank">https://arxiv.org/pdf/2308.08155</a>
-      <aside class="notes medium">
-        Montrer code/usage simple si temps, ou expliquer log. Utile pour TP.
-      </aside>
-    </section>
-
-    <section>
-      <h3>Meta-Prompting (2024)</h3>
-      <ul class="medium">
-        <li>LLM orchestral : décompose tâches et délègue à experts.</li>
-        <li>Pattern : Superviseur / Orchestrateur.</li>
-        <li>Idée : Fresh-Eyes, zéro-shot decomposition.</li>
-      </ul>
-      <a href="https://arxiv.org/pdf/2401.12954" target="_blank">https://arxiv.org/pdf/2401.12954</a>
-      <aside class="notes medium">
-        Souligner gains en précision mais coûts d’appels multiples.
-      </aside>
-    </section>
-
-    <section>
-      <h3>ChatEval (2023)</h3>
-      <ul class="medium">
-        <li>Evaluation multi-agent par débat (divers rôles).</li>
-        <li>Pattern : Compétitif / Débat.</li>
-        <li>Résultat : meilleure corrélation avec jugements humains.</li>
-      </ul>
-      <a href="https://arxiv.org/pdf/2308.07201" target="_blank">https://arxiv.org/pdf/2308.07201</a>
-      <aside class="notes medium">
-        Montrer schéma de débat : rôles variés améliorent couverture d’erreurs.
-      </aside>
-    </section>
-
-    <section>
-      <h3>AFLOW (2024)</h3>
-      <ul class="medium">
-        <li>Optimisation automatique de workflows LLM via MCTS.</li>
-        <li>Pattern : Workflow / Recherche de solutions.</li>
-        <li>Avantage : rendre pipelines plus efficaces, coût réduit.</li>
-      </ul>
-      <a href="https://arxiv.org/pdf/2410.10762" target="_blank">https://arxiv.org/pdf/2410.10762</a>
-      <aside class="notes medium">
-        Discuter du benchmarking et du transfert entre modèles (ex: petit modèle bat grand modèle avec workflow optimisé).</br>
-        MCTS : Monte Carlo Tree Search
-      </aside>
-    </section>
-
-    <section>
-      <h3>Principled instructions (2024)</h3>
-      <ul class="medium">
-        <li>Principled Instructions Are All You Need for Questioning</li>
-        <li>26 principes pour améliorer les prompts</li>
-      </ul>
-      <a href="https://arxiv.org/pdf/2312.16171" target="_blank">https://arxiv.org/pdf/2312.16171</a>
-      <aside class="notes medium">
-        Principled instructions : 26 principes pour améliorer les prompts
-      </aside>
-    </section>
-
-    <section>
-      <h2>6️⃣ Conclusion & perspectives</h2>
-      <aside class="notes medium">
-        Récapituler, ouvrir sur recherches & TP.
-      </aside>
-      <a href="https://www.notion.so/SOA-multi-agents-2a08e2ff4465816ab34ac3642d36284f" target="_blank">ADR SMA</a>
-    </section>
-
-    <section>
-      <h3>Points clés</h3>
-      <ul class="medium">
-        <li>Patterns = briques de conception pour MAS modernes.</li>
-        <li>Choix de pattern dépend des contraintes (latence, coût, sécurité).</li>
-        <li>Hybrides LLM↔MAS : approche pragmatique dominante aujourd'hui.</li>
-      </ul>
-      <aside class="notes medium">
-        Résumer : pas de solution universelle. Insister sur ingénierie des compromis.
-      </aside>
-    </section>
-
-    <section>
-      <h3>Ouvertures & pistes de recherche</h3>
-      <ul class="medium">
-        <li>Combinaison dynamique de patterns</li>
-        <li>Apprentissage collectif et auto-organisation</li>
-        <li>Human-in-the-loop et gouvernance</li>
-        <li>Écosystèmes d’agents (LangGraph, CrewAI, AutoGen)</li>
-      </ul>
-      <aside class="notes medium">
-        Proposer TP : concevoir architecture hybride pour flotte de drones ou assistant métier.
-      </aside>
-    </section>
-
-    <section>
-      <h2>🙌 Merci — Questions ?</h2>
-      <p class="small">Discussion : quel pattern conviendrait le mieux à votre projet ?</p>
-      <aside class="notes medium">
-        Inviter questions, proposer envoi des slides/PDF, indiquer ressources et bibliographie possible.
-      </aside>
-    </section>
-
-  </div>
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.js"></script>
-<script>
+</div>
+<aside class="notes medium">FIPA définit des standards de communication et de gestion des agents. Le performatif porte l'intention : query-ref demande une valeur (ici la température à Paris), alors que request demande l'exécution d'une action. Le coût d'écriture des règles et des ontologies explique en partie pourquoi ces systèmes sont restés cantonnés à des niches.</aside>
+</section>
+<section>
+<h3>Depuis 2023 : renaissance via les LLM</h3>
+<ul class="medium">
+<li>Le LLM sert de composant de raisonnement : plus besoin d’écrire toutes les règles.</li>
+<li>Les frameworks réintroduisent les patterns SMA : AutoGen, MetaGPT, CrewAI, LangGraph, Mastra (utilisé en TP).</li>
+<li>Objectif : orchestrer, vérifier, spécialiser, plutôt que tout confier à un seul gros modèle.</li>
+</ul>
+<aside class="notes medium">
+        Lier aux papiers étudiés au chapitre 3 (Meta-Prompting, ChatEval, Talker–Reasoner, AFlow).
+        L'écosystème bouge vite : la liste des frameworks est un instantané, les patterns restent.
+      </aside>
+</section>
+<section>
+<h3>De FIPA ACL à MCP et A2A</h3>
+<table class="medium"><thead><tr><th>Besoin</th><th>Années 2000</th><th>Aujourd’hui</th></tr></thead><tbody><tr><td>Agent ↔ agent</td><td>FIPA ACL : performatifs (<em>request</em>, <em>inform</em>…)</td><td>A2A (2025) : messages, tâches et artefacts</td></tr><tr><td>Agent ↔ outils</td><td>Services ad hoc, ontologies</td><td>MCP (2024) : outils, ressources et prompts décrits par des schémas</td></tr><tr><td>Découverte</td><td>Annuaire FIPA (<em>Directory Facilitator</em>)</td><td>« Agent Card » A2A, liste des outils MCP</td></tr></tbody></table>
+<p class="small" style="margin-top: 26px;">Ces deux protocoles font l’objet du cours suivant.</p>
+<aside class="notes medium">
+        Message à faire passer : le problème de l'interopérabilité n'a pas changé, seul l'encodage a changé.
+        MCP a été publié par Anthropic fin 2024, A2A par Google en 2025 ; les deux sont aujourd'hui des standards ouverts, gouvernés au sein de la Linux Foundation.
+      </aside>
+</section>
+<section class="chapter" data-background-color="#ff5a00">
+<h2><span class="chapter-number">03</span><span>Patterns d’architecture</span></h2>
+<aside class="notes">
+        Annonce : maintenant la partie cœur du cours, les patterns organisationnels.
+      </aside>
+</section>
+<section>
+<h3>Lire les patterns : trois questions</h3>
+<table class="medium"><thead><tr><th>Question</th><th>Patterns</th></tr></thead><tbody><tr><td>Qui parle à qui ?</td><td>Superviseur, collaboratif, débat</td></tr><tr><td>Qui décide de l’enchaînement ?</td><td>Workflow (le code), superviseur (un LLM)</td></tr><tr><td>Comment garantir la qualité ?</td><td>Évaluateur et révision, débat</td></tr></tbody></table>
+<p class="medium" style="margin-top: 30px;">Un système réel <strong>combine</strong> plusieurs patterns : le TP enchaîne un workflow et un évaluateur.</p>
+<aside class="notes medium">
+        Talker–Reasoner est à part : il sépare la réponse rapide du raisonnement lent, quelle que soit la topologie.
+        Chaque pattern est présenté avec la même fiche : quand l'utiliser, à éviter si, coût, défaillance typique.
+        La deuxième question reprend la distinction d'Anthropic (2024) : un « workflow » suit des chemins écrits dans le code, un « agent » dirige lui-même son déroulement.
+      </aside>
+</section>
+<section>
+<h3>3.1  Superviseur / Orchestrateur</h3>
+<svg class="dg" viewBox="0 0 1180 370" role="img" aria-label="Le superviseur reçoit la demande, envoie des sous-tâches à trois agents spécialisés, récupère leurs résultats et assemble la réponse.">
+<path class="edge" d="M170 52 H440" marker-end="url(#ar)"/><path class="flow" d="M170 52 H440"/>
+<path class="edge" d="M740 52 H1010" marker-end="url(#ar)"/><path class="flow" d="M740 52 H1010"/>
+<path class="edge" d="M510 94 V170 H290 V252" marker-end="url(#ar)" marker-start="url(#ar)"/><path class="flow" d="M510 94 V170 H290 V252"/>
+<path class="edge" d="M590 94 V252" marker-end="url(#ar)" marker-start="url(#ar)"/><path class="flow" d="M590 94 V252"/>
+<path class="edge" d="M670 94 V170 H890 V252" marker-end="url(#ar)" marker-start="url(#ar)"/><path class="flow" d="M670 94 V170 H890 V252"/>
+<rect class="soft" x="1" y="20" width="169" height="64" rx="6"/><text class="d" x="85" y="52">Demande</text>
+<rect class="accent" x="440" y="10" width="300" height="84" rx="6"/><text x="590" y="40">Superviseur</text><text class="s" x="590" y="66">découpe, délègue, assemble</text>
+<rect class="soft" x="1010" y="20" width="169" height="64" rx="6"/><text class="d" x="1095" y="52">Réponse</text>
+<circle class="dark" cx="290" cy="310" r="58"/><text class="a" x="290" y="310">Recherche</text>
+<circle class="dark" cx="590" cy="310" r="58"/><text class="a" x="590" y="310">Analyse</text>
+<circle class="dark" cx="890" cy="310" r="58"/><text class="a" x="890" y="310">Rédaction</text>
+<text class="c" x="400" y="150">sous-tâches ↓</text><text class="c" x="780" y="150">↑ résultats</text>
+</svg>
+<p class="small">Un LLM décide du découpage et de l’ordre : les spécialistes ne se parlent pas entre eux.</p>
+<aside class="notes">
+        Le superviseur reçoit la requête, la découpe, délègue aux spécialistes puis assemble les réponses.
+        Héritier direct du Contract Net.
+      </aside>
+</section>
+<section>
+<h4>Superviseur — fiche</h4>
+<div class="fiche">
+<div><h5>Quand l’utiliser</h5><p>Tâche décomposable en sous-tâches confiées à des spécialistes.</p></div>
+<div><h5>À éviter si</h5><p>La tâche est courte ou l’enchaînement connu d’avance : un workflow suffit.</p></div>
+<div><h5>Coût</h5><p>Un appel pour planifier, un par spécialiste, un pour assembler.</p></div>
+<div><h5>Défaillance typique</h5><p>Mauvais découpage ; point de défaillance unique. Prévoir une solution de repli.</p></div>
+</div>
+<aside class="notes medium">
+        Compter les appels sur le schéma précédent : 1 plan + 3 spécialistes + 1 assemblage = 5 appels. Point de défaillance unique : si le superviseur découpe mal, aucun spécialiste ne peut rattraper l'erreur. Exemples de repli : un découpage par défaut écrit dans le code, ou la réponse d'un agent seul.
+      </aside>
+</section>
+<section class="case-study">
+<h3>Meta-Prompting (2024)</h3>
+<ul class="medium">
+<li>Un même LLM joue le chef d’orchestre : il découpe la tâche et interroge des « experts », qui sont d’autres instances de lui-même.</li>
+<li>Chaque expert repart d’un contexte vierge (<em>fresh eyes</em>) : il ne voit que sa sous-tâche.</li>
+<li><strong>À retenir</strong> : avec un interpréteur Python, +17,1 % par rapport au prompt standard, en moyenne sur trois tâches avec GPT-4, au prix de nombreux appels.</li>
+</ul>
+<a href="https://arxiv.org/pdf/2401.12954" rel="noopener noreferrer" target="_blank">Lire la publication ↗</a>
+<aside class="notes medium">
+        Le chiffre vaut pour la variante dotée d'un interpréteur Python, pas pour le meta-prompting en général.
+        Le contexte vierge évite qu'un expert reprenne les erreurs du raisonnement précédent.
+      </aside>
+</section>
+<section>
+<h3>3.2  Collaboratif</h3>
+<svg class="dg" viewBox="0 0 1180 370" role="img" aria-label="Trois agents, codeur, testeur et relecteur, échangent de pair à pair autour d’un historique de conversation commun, sans chef.">
+<path class="edge" d="M548 104 L372 260" marker-end="url(#ar)" marker-start="url(#ar)"/><path class="flow" d="M548 104 L372 260"/>
+<path class="edge" d="M632 104 L808 260" marker-end="url(#ar)" marker-start="url(#ar)"/><path class="flow" d="M632 104 L808 260"/>
+<path class="edge" d="M388 300 H792" marker-end="url(#ar)" marker-start="url(#ar)"/><path class="flow" d="M388 300 H792"/>
+<circle class="dark" cx="590" cy="64" r="58"/><text class="a" x="590" y="64">Codeur</text>
+<circle class="dark" cx="330" cy="300" r="58"/><text class="a" x="330" y="300">Testeur</text>
+<circle class="dark" cx="850" cy="300" r="58"/><text class="a" x="850" y="300">Relecteur</text>
+<rect class="soft" x="490" y="176" width="200" height="56" rx="6"/><text class="d a" x="590" y="204">Historique commun</text>
+<text class="l" x="170" y="60">Pas de chef</text><text class="c" x="170" y="88">chacun répond à chacun</text>
+<text class="l" x="1010" y="60">À prévoir</text><text class="c" x="1010" y="88">règle d’arrêt, tours bornés</text>
+</svg>
+<p class="small">Le prochain à parler est choisi par la conversation elle-même, pas par le code.</p>
+<aside class="notes">
+        Les agents échangent de pair à pair. Défis : allocation des tours, synchronisation de l'état, coût.
+      </aside>
+</section>
+<section>
+<h4>Collaboratif — fiche</h4>
+<div class="fiche">
+<div><h5>Quand l’utiliser</h5><p>Plusieurs expertises qui doivent se répondre (code, test, revue).</p></div>
+<div><h5>À éviter si</h5><p>On ne sait pas dire quand la conversation est terminée.</p></div>
+<div><h5>Coût</h5><p>Variable : un appel par tour de parole, sans borne naturelle.</p></div>
+<div><h5>Défaillance typique</h5><p>Conversation qui tourne en rond. Limiter les tours, fixer une règle d’arrêt et un format de message.</p></div>
+</div>
+<aside class="notes medium">
+        Question à poser à la salle : qui décide que la conversation est terminée ? Exemples de règle d'arrêt : les tests passent, le relecteur approuve, ou un nombre maximal de tours est atteint. Point à retenir : sans borne, le coût dépend de la conversation et non de la tâche.
+      </aside>
+</section>
+<section class="case-study">
+<h3>AutoGen (Microsoft, 2023)</h3>
+<ul class="medium">
+<li>Framework d’agents conversationnels aux rôles libres : codeur, critique, proxy utilisateur qui exécute le code.</li>
+<li>En discussion de groupe, un gestionnaire choisit qui parle : collaboratif <strong>et</strong> superviseur.</li>
+<li><strong>À retenir</strong> : les patterns se combinent ; la frontière tient à qui choisit le prochain interlocuteur.</li>
+</ul>
+<a href="https://arxiv.org/pdf/2308.08155" rel="noopener noreferrer" target="_blank">Lire la publication ↗</a>
+<aside class="notes medium">
+        Montrer un journal d'échanges si le temps le permet : on voit les rôles se répondre.
+      </aside>
+</section>
+<section>
+<h3>3.3  Compétitif / Débat</h3>
+<svg class="dg" viewBox="0 0 1180 372" role="img" aria-label="Trois agents aux rôles différents, critique, expert et grand public, échangent leurs arguments pendant plusieurs tours de débat ; un juge ou un vote tranche et produit la décision.">
+<path class="edge" d="M164 58 H290 V160 H400" marker-end="url(#ar)" marker-start="url(#ar)"/><path class="flow" d="M164 58 H290 V160 H400"/>
+<path class="edge" d="M164 186 H400" marker-end="url(#ar)" marker-start="url(#ar)"/><path class="flow" d="M164 186 H400"/>
+<path class="edge" d="M164 314 H290 V212 H400" marker-end="url(#ar)" marker-start="url(#ar)"/><path class="flow" d="M164 314 H290 V212 H400"/>
+<path class="edge dash" d="M600 130 V66 H480 V130" marker-end="url(#ar)"/>
+<path class="edge" d="M680 186 H820" marker-end="url(#ar)"/><path class="flow" d="M680 186 H820"/>
+<path class="edge" d="M980 186 H1040" marker-end="url(#ar)"/>
+<circle class="dark" cx="110" cy="58" r="54"/><text class="a" x="110" y="58">Critique</text>
+<circle class="dark" cx="110" cy="186" r="54"/><text class="a" x="110" y="186">Expert</text>
+<circle class="dark" cx="110" cy="314" r="54"/><text class="a" x="110" y="314">Public</text>
+<rect class="accent" x="400" y="130" width="280" height="112" rx="6"/><text x="540" y="172">Débat</text><text class="s" x="540" y="200">arguments croisés</text>
+<rect class="dark" x="820" y="146" width="160" height="80" rx="6"/><text x="900" y="174">Juge</text><text class="s" x="900" y="200">ou vote</text>
+<rect class="soft" x="1040" y="154" width="139" height="64" rx="6"/><text class="d" x="1110" y="186">Décision</text>
+<text class="c" x="540" y="44">tour suivant, jusqu’à convergence</text>
+<text class="c" x="900" y="256">tranche selon un critère explicite</text>
+</svg>
+<p class="small">La diversité des rôles est le mécanisme : des agents identiques se trompent ensemble.</p>
+<aside class="notes">
+        Utilisé pour l'évaluation, la vérification, la génération diversifiée.
+        Nécessite un mécanisme de décision : juge ou agrégation.
+      </aside>
+</section>
+<section>
+<h4>Débat — fiche</h4>
+<div class="fiche">
+<div><h5>Quand l’utiliser</h5><p>Évaluer ou trancher : plusieurs points de vue réduisent les biais d’un seul.</p></div>
+<div><h5>À éviter si</h5><p>La réponse est vérifiable par du code : un test vaut mieux qu’un débat.</p></div>
+<div><h5>Coût</h5><p>Agents × tours, plus le juge.</p></div>
+<div><h5>Défaillance typique</h5><p>Erreurs partagées : des agents issus du même modèle se trompent ensemble. Fixer un critère de convergence.</p></div>
+</div>
+<aside class="notes medium">
+        Exemple de calcul : 3 agents × 2 tours + 1 juge = 7 appels. Insister sur « à éviter si » : quand un test ou un calcul peut trancher, il est moins cher et plus fiable qu'un débat. Contre les erreurs partagées : varier les rôles ; ChatEval, slide suivante, montre que des rôles identiques font perdre l'essentiel du gain.
+      </aside>
+</section>
+<section class="case-study">
+<h3>ChatEval (2023)</h3>
+<ul class="medium">
+<li>Évaluation de textes par un « jury » d’agents qui débattent avant de noter.</li>
+<li>Les agents reçoivent des rôles différents : critique, grand public, expert…</li>
+<li><strong>À retenir</strong> : meilleur accord avec les jugements humains qu’un évaluateur seul, mais seulement si les rôles sont variés.</li>
+</ul>
+<a href="https://arxiv.org/pdf/2308.07201" rel="noopener noreferrer" target="_blank">Lire la publication ↗</a>
+<aside class="notes medium">
+        Dans l'article, donner le même rôle à tous les agents fait perdre l'essentiel du gain : la diversité des points de vue est le mécanisme.
+      </aside>
+</section>
+<section>
+<h3>3.4  Dual / Talker–Reasoner</h3>
+<svg class="dg" viewBox="0 0 1180 370" role="img" aria-label="Le Talker, rapide, converse avec l’utilisateur et lit la mémoire. Le Reasoner, lent, planifie, appelle des outils et écrit dans la mémoire. Le Talker déclenche le Reasoner quand c’est nécessaire.">
+<path class="edge" d="M170 72 H330" marker-end="url(#ar)" marker-start="url(#ar)"/><path class="flow" d="M170 72 H330"/>
+<path class="edge" d="M925 135 V72 H610" marker-end="url(#ar)"/><path class="flow" d="M925 135 V72 H610"/>
+<path class="edge" d="M610 302 H925 V235" marker-end="url(#ar)"/><path class="flow" d="M610 302 H925 V235"/>
+<path class="edge dash" d="M470 124 V250" marker-end="url(#ar)"/>
+<path class="edge" d="M330 302 H170" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<rect class="soft" x="1" y="40" width="169" height="64" rx="6"/><text class="d" x="85" y="72">Utilisateur</text>
+<rect class="accent" x="330" y="20" width="280" height="104" rx="6"/><text x="470" y="58">Talker</text><text class="s" x="470" y="86">Système 1 · rapide, converse</text>
+<rect class="dark" x="330" y="250" width="280" height="104" rx="6"/><text x="470" y="288">Reasoner</text><text class="s" x="470" y="316">Système 2 · lent, planifie</text>
+<rect class="soft" x="800" y="135" width="250" height="100" rx="6"/><text class="d" x="925" y="171">Mémoire</text><text class="d s" x="925" y="199">croyances sur l’utilisateur</text>
+<rect class="dark" x="1" y="270" width="169" height="64" rx="6"/><text x="85" y="302">Outils</text>
+<text class="c" x="770" y="50">lit</text><text class="c" x="770" y="326">écrit</text>
+<text class="c start" x="486" y="187">déclenche si besoin</text>
+<text class="c start" x="942" y="104">état parfois périmé</text>
+</svg>
+<p class="small">Les deux agents ne se parlent pas directement : la mémoire partagée est leur interface.</p>
+<aside class="notes">
+        S'inspire des systèmes 1 et 2 de Kahneman. Talker : latence basse ; Reasoner : planification approfondie.
+      </aside>
+</section>
+<section>
+<h4>Talker–Reasoner — fiche</h4>
+<div class="fiche">
+<div><h5>Quand l’utiliser</h5><p>Interface conversationnelle qui doit répondre vite tout en planifiant en arrière-plan.</p></div>
+<div><h5>À éviter si</h5><p>Le temps de réponse n’est pas une contrainte.</p></div>
+<div><h5>Coût</h5><p>Un appel rapide par message, plus les appels du Reasoner quand il est déclenché.</p></div>
+<div><h5>Défaillance typique</h5><p>Le Talker répond avec un état périmé. Définir quand déclencher le Reasoner : complexité, incohérence, nouvelle information.</p></div>
+</div>
+<aside class="notes medium">
+        Le pattern se justifie par la latence : sans contrainte de temps de réponse, un seul agent qui raisonne avant de répondre suffit. État périmé : le Talker répond à partir d'une mémoire que le Reasoner n'a pas encore mise à jour. Les trois déclencheurs cités sont à expliciter à la conception, pas à laisser implicites. L'étude de cas suivante illustre ce compromis.
+      </aside>
+</section>
+<section class="case-study">
+<h3>Talker–Reasoner (2024)</h3>
+<ul class="medium">
+<li>Cas d’étude : un coach du sommeil conversationnel.</li>
+<li>Le Talker converse ; le Reasoner planifie et met à jour en mémoire ce que l’agent sait de l’utilisateur.</li>
+<li><strong>À retenir</strong> : la mémoire partagée est l’interface entre les deux ; le Talker peut lire un état pas encore mis à jour.</li>
+</ul>
+<a href="https://arxiv.org/pdf/2410.08328" rel="noopener noreferrer" target="_blank">Lire la publication ↗</a>
+<aside class="notes medium">
+        Discuter la question posée par l'article : le Talker doit-il attendre le Reasoner ? Compromis entre fraîcheur de l'état et latence.
+      </aside>
+</section>
+<section>
+<h3>3.5  Workflow</h3>
+<svg class="dg" viewBox="0 0 1180 250" role="img" aria-label="Workflow statique : la demande passe par une étape de recherche confiée à un agent, un calcul de budget fait par le code, une étape de planification confiée à un agent, et produit un plan. L’ordre des étapes est fixé dans le code.">
+<rect class="frame" x="212" y="26" width="766" height="170" rx="6"/>
+<path class="edge" d="M170 85 H235" marker-end="url(#ar)"/><path class="flow" d="M170 85 H235"/>
+<path class="edge" d="M435 85 H500" marker-end="url(#ar)"/><path class="flow" d="M435 85 H500"/>
+<path class="edge" d="M670 85 H735" marker-end="url(#ar)"/><path class="flow" d="M670 85 H735"/>
+<path class="edge" d="M955 85 H1020" marker-end="url(#ar)"/><path class="flow" d="M955 85 H1020"/>
+<rect class="soft" x="1" y="50" width="169" height="70" rx="6"/><text class="d" x="85" y="85">Demande</text>
+<rect class="accent" x="235" y="50" width="200" height="70" rx="6"/><text x="335" y="85">Recherche</text>
+<rect class="dark" x="500" y="50" width="170" height="70" rx="6"/><text x="585" y="85">Budget</text>
+<rect class="accent" x="735" y="50" width="220" height="70" rx="6"/><text x="845" y="85">Planification</text>
+<rect class="soft" x="1020" y="50" width="159" height="70" rx="6"/><text class="d" x="1100" y="85">Plan</text>
+<text class="c" x="335" y="150">agent · 1 appel LLM</text><text class="c" x="585" y="150">code déterministe</text><text class="c" x="845" y="150">agent · 1 appel LLM</text>
+<text class="c" x="595" y="224">ordre des étapes écrit dans le code</text>
+</svg>
+<p class="small">Le modèle ne choisit pas la suite : il n’intervient qu’à l’intérieur d’une étape. C’est le pattern du TP.</p>
+<aside class="notes">
+        C'est le pattern le plus utilisé en production et celui du TP : l'enchaînement est fixé dans le code,
+        les agents n'interviennent qu'à certaines étapes, et le calcul déterministe (le budget) reste dans le code.
+      </aside>
+</section>
+<section>
+<h4>Workflow — fiche</h4>
+<div class="fiche">
+<div><h5>Quand l’utiliser</h5><p>Les étapes sont connues d’avance : c’est le choix par défaut.</p></div>
+<div><h5>À éviter si</h5><p>L’enchaînement dépend fortement de l’entrée : il faut alors un superviseur.</p></div>
+<div><h5>Coût</h5><p>Fixe et prévisible : un appel par étape d’agent.</p></div>
+<div><h5>Défaillance typique</h5><p>Rigidité : un cas imprévu traverse toutes les étapes. Valider les données entre les étapes.</p></div>
+</div>
+<aside class="notes medium">
+        « Choix par défaut » annonce la règle de décision du chapitre 4 : garder dans le code tout ce qui est déterministe, dont l'ordre des étapes. Coût du workflow fourni en TP : 2 appels LLM, connus avant l'exécution. Rigidité : une recherche vide ou hors sujet est transmise telle quelle à la planification, d'où la validation des données entre les étapes.
+      </aside>
+</section>
+<section class="case-study">
+<h3>AFlow (2024) : chercher le workflow</h3>
+<ul class="medium">
+<li>Au lieu d’écrire le workflow à la main, on le cherche automatiquement : MCTS sur des graphes d’appels LLM.</li>
+<li>Chaque workflow candidat est exécuté et noté sur un jeu de validation.</li>
+<li><strong>À retenir</strong> : +5,7 % en moyenne sur les meilleures références ; sur certaines tâches, un petit modèle bien orchestré bat GPT-4o pour environ 5 % de son coût.</li>
+</ul>
+<a href="https://arxiv.org/pdf/2410.10762" rel="noopener noreferrer" target="_blank">Lire la publication ↗</a>
+<aside class="notes medium">
+        MCTS : Monte Carlo Tree Search. La recherche elle-même coûte cher ; le coût d'exécution dépend ensuite du workflow retenu.
+        Chiffres de l'article : +5,7 % par rapport aux meilleures références, et 4,55 % du coût d'inférence de GPT-4o sur certaines tâches.
+      </aside>
+</section>
+<section>
+<h3>3.6  Évaluateur et révision</h3>
+<svg class="dg" viewBox="0 0 1180 350" role="img" aria-label="Un générateur produit un brouillon, un évaluateur le critique à partir de données de référence, une révision produit le résultat ; la boucle peut être répétée un nombre borné de fois.">
+<path class="edge" d="M280 165 H480" marker-end="url(#ar)"/><path class="flow" d="M280 165 H480"/>
+<path class="edge" d="M700 165 H900" marker-end="url(#ar)"/><path class="flow" d="M700 165 H900"/>
+<path class="edge" d="M1010 200 V260" marker-end="url(#ar)"/>
+<path class="edge" d="M590 260 V200" marker-end="url(#ar)"/>
+<path class="edge dash" d="M1010 130 V52 H590 V130" marker-end="url(#ar)"/>
+<rect class="accent" x="60" y="130" width="220" height="70" rx="6"/><text x="170" y="165">Générateur</text>
+<rect class="dark" x="480" y="130" width="220" height="70" rx="6"/><text x="590" y="165">Évaluateur</text>
+<rect class="accent" x="900" y="130" width="220" height="70" rx="6"/><text x="1010" y="165">Révision</text>
+<rect class="soft" x="900" y="260" width="220" height="60" rx="6"/><text class="d" x="1010" y="290">Résultat</text>
+<rect class="soft" x="480" y="260" width="220" height="60" rx="6"/><text class="d" x="590" y="290">Références</text>
+<text class="c" x="380" y="145">brouillon</text><text class="c" x="800" y="145">critique</text>
+<text class="c" x="800" y="30">nouvelle passe (bornée, optionnelle)</text>
+<text class="c" x="590" y="340">budget calculé, contraintes, sources</text>
+</svg>
+<p class="small">L’évaluateur n’est utile que s’il reçoit une information que le générateur n’avait pas.</p>
+<aside class="notes">
+        Un agent produit, un autre critique selon des critères explicites, le premier révise.
+        C'est l'architecture que les étudiants construisent en TP, avec une seule révision.
+      </aside>
+</section>
+<section>
+<h4>Évaluateur — fiche</h4>
+<div class="fiche">
+<div><h5>Quand l’utiliser</h5><p>Les critères de qualité sont explicites : budget, contraintes, sources.</p></div>
+<div><h5>À éviter si</h5><p>Une vérification par le code suffit : calcul, format, tests.</p></div>
+<div><h5>Coût</h5><p>Deux appels de plus par passe : critique et révision.</p></div>
+<div><h5>Défaillance typique</h5><p>L’évaluateur se trompe ou approuve tout. Lui donner les données de référence et borner les passes.</p></div>
+</div>
+<aside class="notes medium">
+        Relier au TP : l'évaluateur fait passer chaque scénario de 2 à 4 appels LLM. Évaluateur complaisant : sans information nouvelle, il valide le brouillon ; lui fournir le budget calculé par le code et les sources. Borner les passes : une seule révision dans le TP. La limite de l'auto-critique est détaillée avec Self-Refine, slide suivante.
+      </aside>
+</section>
+<section class="case-study">
+<h3>Self-Refine (2023)</h3>
+<ul class="medium">
+<li>Le même LLM génère, se critique, puis révise, sans entraînement supplémentaire.</li>
+<li><strong>À retenir</strong> : environ +20 points en moyenne sur 7 tâches (dialogue, code, reformulation…).</li>
+<li><strong>Limite</strong> : sans information extérieure, l’auto-correction du raisonnement peut dégrader la réponse (Huang et al., 2023).</li>
+</ul>
+<a href="https://arxiv.org/pdf/2303.17651" rel="noopener noreferrer" target="_blank">Lire la publication ↗</a>
+<aside class="notes medium">
+        Huang et al., « Large Language Models Cannot Self-Correct Reasoning Yet » : https://arxiv.org/pdf/2310.01798
+        D'où le choix du TP : l'évaluateur reçoit le budget calculé par le code et les sources, une information extérieure au plan qu'il juge.
+      </aside>
+</section>
+<section>
+<h3>Deux autres patterns courants</h3>
+<svg class="dg" viewBox="0 0 1180 240" role="img" aria-label="À gauche, le routage : un routeur aiguille la demande vers un seul spécialiste parmi trois. À droite, le tableau noir : trois agents lisent et écrivent dans un état partagé sans se parler directement.">
+<path class="edge" d="M130 120 H190" marker-end="url(#ar)"/>
+<path class="edge dash" d="M340 120 H375 V35 H410" marker-end="url(#ar)"/>
+<path class="edge" d="M340 120 H410" marker-end="url(#ar)"/><path class="flow" d="M340 120 H410"/>
+<path class="edge dash" d="M340 120 H375 V205 H410" marker-end="url(#ar)"/>
+<rect class="soft" x="1" y="90" width="129" height="60" rx="6"/><text class="d a" x="65" y="120">Demande</text>
+<rect class="accent" x="190" y="85" width="150" height="70" rx="6"/><text x="265" y="120">Routeur</text>
+<rect class="dark" x="410" y="10" width="140" height="50" rx="6"/><text class="a" x="480" y="35">Facturation</text>
+<rect class="dark" x="410" y="95" width="140" height="50" rx="6"/><text class="a" x="480" y="120">Technique</text>
+<rect class="dark" x="410" y="180" width="140" height="50" rx="6"/><text class="a" x="480" y="205">Commercial</text>
+<path class="edge" d="M722 120 H790" marker-end="url(#ar)" marker-start="url(#ar)"/><path class="flow" d="M722 120 H790"/>
+<path class="edge" d="M1086 66 L1030 96" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<path class="edge" d="M1086 174 L1030 144" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<circle class="dark" cx="680" cy="120" r="42"/><text class="a" x="680" y="120">Agent 1</text>
+<circle class="dark" cx="1124" cy="46" r="42"/><text class="a" x="1124" y="46">Agent 2</text>
+<circle class="dark" cx="1124" cy="194" r="42"/><text class="a" x="1124" y="194">Agent 3</text>
+<rect class="accent" x="790" y="80" width="240" height="80" rx="6"/><text x="910" y="108">Tableau noir</text><text class="s" x="910" y="134">état partagé</text>
+</svg>
+<ul class="medium">
+<li><strong>Routage / passage de relais</strong> : un agent aiguille la demande vers le spécialiste adapté, qui prend la main. Courant dans les assistants de support.</li>
+<li><strong>Tableau noir</strong> : les agents ne se parlent pas ; ils lisent et écrivent dans un état partagé. Utile quand l’ordre d’intervention n’est pas connu.</li>
+</ul>
+<aside class="notes medium">
+        Le routage est un superviseur minimal qui ne fait qu'aiguiller. Le tableau noir est l'idée de Hearsay-II reprise avec des LLM (Han &amp; Zhang, 2025).
+      </aside>
+</section>
+<section>
+<h3>Synthèse des patterns</h3>
+<table class="dense"><thead><tr><th>Pattern</th><th>Qui décide de la suite ?</th><th>Coût en appels</th><th>Risque principal</th><th>Cas étudié</th></tr></thead><tbody>
+<tr><td>Superviseur</td><td>Un LLM</td><td>Plan + un par spécialiste + assemblage</td><td>Mauvais découpage</td><td>Meta-Prompting</td></tr>
+<tr><td>Collaboratif</td><td>Les agents, tour à tour</td><td>Non borné sans règle d’arrêt</td><td>Conversation en boucle</td><td>AutoGen</td></tr>
+<tr><td>Débat</td><td>Un protocole de tours, puis un juge</td><td>Agents × tours + juge</td><td>Erreurs partagées</td><td>ChatEval</td></tr>
+<tr><td>Talker–Reasoner</td><td>Le Talker déclenche le Reasoner</td><td>Un rapide par message + Reasoner</td><td>État périmé</td><td>Talker–Reasoner</td></tr>
+<tr><td>Workflow</td><td>Le code</td><td>Fixe : un par étape d’agent</td><td>Rigidité</td><td>AFlow</td></tr>
+<tr><td>Évaluateur</td><td>Le code, passes bornées</td><td>+2 par passe</td><td>Évaluateur complaisant</td><td>Self-Refine</td></tr>
+</tbody></table>
+<aside class="notes medium">
+        Lecture en colonne : plus la décision passe du code au LLM, moins le coût et le comportement sont prévisibles.
+        C'est la grille à réutiliser pour analyser n'importe quel système présenté dans un article.
+      </aside>
+</section>
+<section class="chapter" data-background-color="#ff5a00">
+<h2><span class="chapter-number">04</span><span>Choisir une architecture</span></h2>
+<aside class="notes">
+        Transition : tableau comparatif, règle de décision, défis.
+      </aside>
+</section>
+<section>
+<h3>Un agent ou plusieurs ?</h3>
+<table class="medium"><thead><tr><th>Critère</th><th>Un agent</th><th>Plusieurs agents</th></tr></thead><tbody><tr><td>Coût et latence</td><td>Souvent moins d’appels</td><td>Coordination et appels supplémentaires</td></tr><tr><td>Complexité</td><td>Moins de coordination</td><td>Rôles, échanges et synchronisation</td></tr><tr><td>Robustesse</td><td>Dépend des outils et contrôles</td><td>Redondance possible, nouvelles défaillances</td></tr><tr><td>Traçabilité</td><td>Parcours plus simple</td><td>Rôles visibles si les échanges sont journalisés</td></tr></tbody></table>
+<aside class="notes">Un LLM est un modèle ; un système agentique est une architecture pouvant utiliser un ou plusieurs LLM. Comparer à tâche et budget équivalents.</aside>
+</section>
+<section class="case-study">
+<h3>Ce que disent les mesures</h3>
+<ul class="medium">
+<li><strong>Coût</strong> : dans les données d’Anthropic (2025), un agent consomme environ 4× les tokens d’un échange simple, un système multi-agent environ 15×.</li>
+<li><strong>Gain</strong> : leur système de recherche multi-agent dépasse l’agent seul de 90,2 % sur une évaluation interne. La tâche est large et parallélisable.</li>
+<li><strong>Échecs</strong> : MAST (Cemri et al., 2025) recense 14 modes d’échec en trois familles : conception du système, désalignement entre agents, vérification de la tâche.</li>
+</ul>
+<a href="https://arxiv.org/pdf/2503.13657" rel="noopener noreferrer" target="_blank">MAST ↗</a>   <a href="https://www.anthropic.com/engineering/multi-agent-research-system" rel="noopener noreferrer" target="_blank">Retour d’expérience Anthropic ↗</a>
+<aside class="notes medium">
+        Les chiffres d'Anthropic viennent de leurs propres données et d'une évaluation interne : ordre de grandeur, pas benchmark contrôlé.
+        MAST : taxonomie construite sur 150 traces, puis plus de 1 600 traces annotées sur 7 frameworks. Beaucoup d'échecs viennent de la conception et de la coordination, pas du modèle.
+        Conclusion à faire émerger : le multi-agent paie quand la tâche se parallélise et que sa valeur justifie le coût.
+      </aside>
+</section>
+<section>
+<h3>Monter en complexité, marche par marche</h3>
+<svg class="dg" viewBox="0 0 1180 350" role="img" aria-label="Escalier de complexité croissante : un appel LLM, puis un agent avec outils, puis un workflow de plusieurs agents, puis un système multi-agent dynamique. Le coût, la latence et la variance augmentent à chaque marche.">
+<path class="edge" d="M40 196 L560 36" marker-end="url(#ar)"/>
+<text class="l" x="210" y="76">coût, latence, variance</text>
+<rect class="soft" x="1" y="250" width="250" height="70" rx="6"/><text class="d" x="126" y="285">Un appel LLM</text>
+<rect class="dark" x="290" y="180" width="250" height="70" rx="6"/><text x="415" y="215">Un agent + outils</text>
+<rect class="dark" x="580" y="110" width="260" height="70" rx="6"/><text x="710" y="145">Workflow d’agents</text>
+<rect class="accent" x="880" y="40" width="299" height="70" rx="6"/><text x="1030" y="75">Multi-agent dynamique</text>
+<text class="c" x="126" y="338">référence : 1×</text>
+<text class="c" x="415" y="268">≈ 4× de tokens</text>
+<text class="c" x="710" y="198">coût fixe, prévisible</text>
+<text class="c" x="1030" y="128">≈ 15× de tokens</text>
+</svg>
+<p class="small">Ne monter d’une marche que si la précédente échoue sur une mesure. Ordres de grandeur : Anthropic, 2025.</p>
+<aside class="notes medium">
+        « Multi-agent dynamique » : superviseur, collaboratif, débat, c'est-à-dire les patterns où un LLM décide de l'enchaînement.
+        Recommandation convergente de la littérature d'ingénierie : chercher la solution la plus simple, n'ajouter de la complexité que si elle est mesurablement utile.
+      </aside>
+</section>
+<section>
+<h3>Une règle de décision</h3>
+<ol class="medium">
+<li>Commencer par <strong>un agent avec des outils</strong>.</li>
+<li>Garder dans le <strong>code</strong> tout ce qui est déterministe : calculs, validation, ordre des étapes.</li>
+<li>Ajouter un agent seulement si un rôle a besoin d’un <strong>contexte, d’outils ou de contrôles distincts</strong>.</li>
+<li><strong>Mesurer</strong> le gain contre le coût.</li>
+</ol>
+<p class="medium" style="margin-top: 30px;">Ordre de grandeur du TP : l’évaluateur fait passer chaque scénario de <strong>2 à 4 appels LLM</strong>.</p>
+<aside class="notes medium">
+        Doubler les appels n'est acceptable que si la qualité s'améliore de façon mesurable : c'est exactement la question du TP.
+      </aside>
+</section>
+<section>
+<h3>Principaux défis du multi-agent</h3>
+<table class="medium"><thead><tr><th>Défi</th><th>Pistes</th></tr></thead><tbody><tr><td>Cohérence du contexte</td><td>Format de message commun, état partagé validé par un schéma</td></tr><tr><td>Coût et temps de réponse</td><td>Bornes de tours, petits modèles pour les rôles simples, cache</td></tr><tr><td>Évaluation et observabilité</td><td>Journaliser chaque appel, comparer à une version de référence</td></tr><tr><td>Injection de prompt entre agents</td><td>Traiter les sorties d’agents et les pages web comme des données, pas des instructions</td></tr><tr><td>Auditabilité et conformité</td><td>Traces conservées, humain dans la boucle pour les actions sensibles</td></tr></tbody></table>
+<aside class="notes medium">
+        L'injection est le risque propre au multi-agent : la sortie d'un agent devient l'entrée d'un autre.
+        Dans le TP, les pages web citées par le Chercheur sont traitées comme des données non vérifiées.
+      </aside>
+</section>
+<section class="case-study">
+<h3>Bonne pratique transversale : les instructions</h3>
+<ul class="medium">
+<li>Quel que soit le pattern, chaque agent ne vaut que par ses instructions.</li>
+<li><em>Principled Instructions Are All You Need</em> (2023) : 26 principes de rédaction de prompts, testés sur LLaMA et GPT.</li>
+<li>Exemples : donner un rôle, découper la tâche, préciser le format attendu.</li>
+</ul>
+<a href="https://arxiv.org/pdf/2312.16171" rel="noopener noreferrer" target="_blank">Lire la publication ↗</a>
+<aside class="notes medium">
+        Transition vers le TP, où l'on rédige les instructions de l'évaluateur.
+      </aside>
+</section>
+<section class="chapter" data-background-color="#ff5a00">
+<h2><span class="chapter-number">05</span><span>Conclusion &amp; perspectives</span></h2>
+<aside class="notes medium">
+        Récapituler, ouvrir sur la recherche et le TP.
+      </aside>
+</section>
+<section>
+<h3>Points clés</h3>
+<ul class="medium">
+<li>Les patterns sont des briques de conception, et un système réel en combine plusieurs.</li>
+<li>Le choix dépend des contraintes : latence, coût, sécurité, traçabilité.</li>
+<li>Commencer simple ; ajouter un agent seulement quand on peut mesurer ce qu’il apporte.</li>
+</ul>
+<aside class="notes medium">
+        Pas de solution universelle : insister sur l'ingénierie des compromis.
+      </aside>
+</section>
+<section>
+<h3>Place au TP : un évaluateur vaut-il son coût ?</h3>
+<svg class="dg" viewBox="0 0 1180 334" role="img" aria-label="Workflow du TP. Fourni : demande, recherche par un agent (appel 1), budget calculé par le code, planification par un agent (appel 2), plan initial. À construire : évaluation du plan initial par un agent à partir du budget et des sources (appel 3), puis une révision (appel 4) qui produit le plan révisé.">
+<rect class="frame" x="282" y="208" width="792" height="124" rx="6"/>
+<path class="edge" d="M140 72 H190" marker-end="url(#ar)"/>
+<path class="edge" d="M370 72 H420" marker-end="url(#ar)"/>
+<path class="edge" d="M560 72 H610" marker-end="url(#ar)"/>
+<path class="edge" d="M810 72 H860" marker-end="url(#ar)"/>
+<path class="edge" d="M955 104 V228" marker-end="url(#ar)"/><path class="flow" d="M955 104 V228"/>
+<path class="edge dash" d="M490 104 V168 H905 V228" marker-end="url(#ar)"/>
+<path class="edge" d="M860 260 H760" marker-end="url(#ar)"/><path class="flow" d="M860 260 H760"/>
+<path class="edge" d="M560 260 H480" marker-end="url(#ar)"/><path class="flow" d="M560 260 H480"/>
+<rect class="soft" x="1" y="40" width="139" height="64" rx="6"/><text class="d a" x="70" y="72">Demande</text>
+<rect class="accent" x="190" y="40" width="180" height="64" rx="6"/><text x="280" y="72">Recherche</text>
+<rect class="dark" x="420" y="40" width="140" height="64" rx="6"/><text x="490" y="72">Budget</text>
+<rect class="accent" x="610" y="40" width="200" height="64" rx="6"/><text x="710" y="72">Planification</text>
+<rect class="soft" x="860" y="40" width="190" height="64" rx="6"/><text class="d a" x="955" y="72">Plan initial</text>
+<rect class="accent" x="860" y="228" width="190" height="64" rx="6"/><text x="955" y="260">Évaluation</text>
+<rect class="accent" x="560" y="228" width="200" height="64" rx="6"/><text x="660" y="260">Révision</text>
+<rect class="soft" x="300" y="228" width="180" height="64" rx="6"/><text class="d a" x="390" y="260">Plan révisé</text>
+<text class="l start" x="1" y="16">Fourni · 2 appels LLM</text>
+<text class="c" x="280" y="124">appel 1</text><text class="c" x="490" y="124">code</text><text class="c" x="710" y="124">appel 2</text>
+<text class="c" x="700" y="187">budget, sources</text>
+<text class="c" x="955" y="312">appel 3</text><text class="c" x="660" y="312">appel 4</text><text class="c" x="810" y="244">critique</text>
+<text class="l start" x="1" y="262">À construire · +2 appels</text>
+</svg>
+<ul class="medium">
+<li>À mesurer : le plan révisé est-il meilleur que le plan initial, et à quel coût ?</li>
+</ul>
+<aside class="notes medium">
+        Fourni : un workflow Mastra de préparation de voyage, 2 appels LLM. À construire : un évaluateur et une seule révision, soit 4 appels.
+        Patterns mobilisés : 3.5 Workflow et 3.6 Évaluateur. Relier au tableau « Un agent ou plusieurs ? » et à la règle de décision.
+        L'évaluateur reçoit le budget calculé par le code et les sources : une information extérieure au plan qu'il juge.
+      </aside>
+</section>
+<section>
+<h3>Ouvertures &amp; pistes de recherche</h3>
+<ul class="medium">
+<li>Combinaison dynamique de patterns : l’architecture choisie à l’exécution.</li>
+<li>Évaluation des systèmes multi-agents : à tâche et budget égaux.</li>
+<li>Humain dans la boucle et gouvernance.</li>
+<li>Interopérabilité entre frameworks : MCP et A2A, objet du cours suivant.</li>
+</ul>
+<aside class="notes medium">
+        Slide d'ouverture, à parcourir rapidement. Combinaison dynamique : AFlow fait un premier pas en cherchant le workflow automatiquement, mais avant l'exécution. Évaluation à tâche et budget égaux : précaution déjà posée sur la slide « Un agent ou plusieurs ? ». Humain dans la boucle : lien avec la ligne « Auditabilité et conformité » des défis. Terminer sur l'annonce du cours suivant.
+      </aside>
+</section>
+<section>
+<h3>Bibliographie</h3>
+<ul class="biblio">
+<li>Smith (1980), <em>The Contract Net Protocol</em> ; Rao &amp; Georgeff (1995), <em>BDI Agents</em></li>
+<li>Han &amp; Zhang (2025), tableau noir et LLM : <a href="https://arxiv.org/pdf/2507.01701" target="_blank" rel="noopener noreferrer">arXiv 2507.01701</a></li>
+<li>Suzgun &amp; Kalai (2024), <em>Meta-Prompting</em> : <a href="https://arxiv.org/pdf/2401.12954" target="_blank" rel="noopener noreferrer">arXiv 2401.12954</a></li>
+<li>Wu et al. (2023), <em>AutoGen</em> : <a href="https://arxiv.org/pdf/2308.08155" target="_blank" rel="noopener noreferrer">arXiv 2308.08155</a></li>
+<li>Chan et al. (2023), <em>ChatEval</em> : <a href="https://arxiv.org/pdf/2308.07201" target="_blank" rel="noopener noreferrer">arXiv 2308.07201</a></li>
+<li>Christakopoulou et al. (2024), <em>Talker–Reasoner</em> : <a href="https://arxiv.org/pdf/2410.08328" target="_blank" rel="noopener noreferrer">arXiv 2410.08328</a></li>
+<li>Zhang et al. (2024), <em>AFlow</em> : <a href="https://arxiv.org/pdf/2410.10762" target="_blank" rel="noopener noreferrer">arXiv 2410.10762</a></li>
+<li>Madaan et al. (2023), <em>Self-Refine</em> : <a href="https://arxiv.org/pdf/2303.17651" target="_blank" rel="noopener noreferrer">arXiv 2303.17651</a> ; Huang et al. (2023) : <a href="https://arxiv.org/pdf/2310.01798" target="_blank" rel="noopener noreferrer">arXiv 2310.01798</a></li>
+<li>Bsharat et al. (2023), <em>Principled Instructions</em> : <a href="https://arxiv.org/pdf/2312.16171" target="_blank" rel="noopener noreferrer">arXiv 2312.16171</a></li>
+<li>Cemri et al. (2025), <em>Why Do Multi-Agent LLM Systems Fail?</em> : <a href="https://arxiv.org/pdf/2503.13657" target="_blank" rel="noopener noreferrer">arXiv 2503.13657</a></li>
+<li>Anthropic (2024), <a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener noreferrer"><em>Building effective agents</em></a> ; Anthropic (2025), <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer"><em>How we built our multi-agent research system</em></a></li>
+</ul>
+<p class="small"><a href="https://www.notion.so/SOA-multi-agents-2a08e2ff4465816ab34ac3642d36284f" target="_blank" rel="noopener noreferrer">ADR SMA (Notion) ↗</a></p>
+<aside class="notes medium">
+        Ne pas lire la liste. Deux lectures à recommander en priorité : « Building effective agents » (Anthropic, 2024) pour la distinction entre workflow et agent, et MAST (Cemri et al., 2025) pour les modes d'échec. Les références Meta-Prompting à Self-Refine sont les études de cas du chapitre 3, dans l'ordre du cours.
+      </aside>
+</section>
+<section>
+<h2>Merci — Questions ?</h2>
+<p class="medium">Discussion : quel pattern conviendrait le mieux à votre projet ?</p>
+<aside class="notes medium">
+        Inviter les questions, proposer l'envoi des slides en PDF.
+      </aside>
+</section>
+</div>
+</div>
+<script src="node_modules/reveal.js/dist/reveal.js"></script>
+<script src="node_modules/reveal.js/plugin/notes/notes.js"></script><script>
   Reveal.initialize({
-    hash: true,
-    slideNumber: true,
-    plugins: [],
-    showNotes: true
+    width: 1280, height: 720, margin: 0.04, hash: true, slideNumber: true,
+    plugins: [ RevealNotes ]
   });
 </script>
-
 </body>
 </html>

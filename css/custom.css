@@ -1,108 +1,66 @@
-/* Minimal CSS to override inline styles and make content fit */
-
-.reveal {
-    font-size: 24px; /* Reduce base font size significantly */
-}
-
-.reveal .slides section {
-    padding: 0.4em 0.8em;
-    min-height: auto;
-    height: auto;
-}
-
-/* Override all large inline margins and paddings */
-.reveal section [style*="margin-top: 2em"],
-.reveal section [style*="margin-top: 3em"] {
-    margin-top: 0.5em !important;
-}
-
-.reveal section [style*="margin-top: 1.5em"] {
-    margin-top: 0.4em !important;
-}
-
-.reveal section [style*="margin-top: 1em"] {
-    margin-top: 0.3em !important;
-}
-
-.reveal section [style*="margin: 1em"] {
-    margin: 0.3em 0 !important;
-}
-
-.reveal section [style*="padding: 1.5em"],
-.reveal section [style*="padding: 2em"] {
-    padding: 0.6em 0.8em !important;
-}
-
-.reveal section [style*="padding: 1em"] {
-    padding: 0.5em 0.7em !important;
-}
-
-/* Reduce font sizes in inline styles */
-.reveal section [style*="font-size: 1.5em"] {
-    font-size: 1.1em !important;
-}
-
-.reveal section [style*="font-size: 1.2em"] {
-    font-size: 1em !important;
-}
-
-.reveal section [style*="font-size: 1.1em"] {
-    font-size: 0.95em !important;
-}
-
-.reveal section [style*="font-size: 0.9em"] {
-    font-size: 0.85em !important;
-}
-
-/* Reduce spacing in lists */
-.reveal section [style*="margin-top: 0.5em"] {
-    margin-top: 0.3em !important;
-}
-
-/* Make headings more compact */
-.reveal h1 {
-    font-size: 2em;
-    margin-bottom: 0.5em;
-}
-
-.reveal h2 {
-    font-size: 1.5em;
-    margin-bottom: 0.4em;
-}
-
-.reveal h3 {
-    font-size: 1.1em;
-    margin-top: 0.3em;
-    margin-bottom: 0.2em;
-}
-
-/* Reduce list spacing */
-.reveal ul, .reveal ol {
-    margin-top: 0.3em;
-    margin-bottom: 0.3em;
-}
-
-.reveal li {
-    margin: 0.2em 0;
-}
-
-/* Compact paragraphs */
-.reveal p {
-    margin: 0.2em 0;
-    line-height: 1.3;
-}
-
-/* Reduce all div spacing */
-.reveal section > div {
-    margin-top: 0.3em !important;
-}
-
-.reveal section > div:first-child {
-    margin-top: 0 !important;
-}
-
-/* Make boxes more compact */
-.reveal section div[style*="background"] {
-    margin: 0.3em 0 !important;
-    padding: 0.5em 0.7em !important;
-}
+:root { --orange: #ff5a00; --ink: #101010; --paper: #f5f2eb; }
+.reveal-viewport { background: var(--paper); }
+.reveal { font-family: 'Arial', sans-serif; color: var(--ink); font-size: 30px; }
+.reveal .slides { text-align: left; }
+.reveal .slides section { box-sizing: border-box; padding: 24px 38px 32px; }
+.reveal .slides section:not(.cover):not(.chapter)::before { content: ''; display: block; width: 84px; height: 9px; background: var(--orange); margin-bottom: 28px; }
+.reveal h1, .reveal h2, .reveal h3, .reveal h4 { font-family: 'Arial', sans-serif; color: var(--ink); text-transform: none; letter-spacing: -0.045em; font-weight: 800; line-height: 1.04; margin: 0 0 34px; text-shadow: none; }
+.reveal h1 { font-size: 2.45em; max-width: 880px; }
+.reveal h2 { font-size: 2.1em; }
+.reveal h3 { font-size: 1.75em; }
+.reveal h4 { font-size: 1.55em; }
+.reveal p, .reveal li, .reveal td, .reveal th { line-height: 1.35; }
+.reveal ul, .reveal ol { display: block; margin: 0; padding-left: 1.1em; }
+.reveal li { padding-left: .18em; margin-bottom: .4em; }
+.reveal li::marker { color: var(--orange); font-weight: 800; }
+.reveal .medium { font-size: .9em; color: var(--ink); }
+.reveal .small { font-size: .62em; color: #4a4a4a; }
+.reveal strong { color: inherit; font-weight: 800; }
+.reveal a { color: #b63e00; text-decoration: underline; text-underline-offset: .16em; }
+.reveal a:hover { color: var(--ink); }
+.reveal table { width: 100%; border-collapse: collapse; font-size: .66em !important; }
+.reveal table.dense { font-size: .56em !important; }
+.reveal table.dense th, .reveal table.dense td { padding: 9px 12px; }
+.reveal table th, .reveal table td { padding: 13px 15px; text-align: left; border: 2px solid var(--ink); vertical-align: top; }
+.reveal table tbody tr:last-child td { border-bottom: 2px solid var(--ink); }
+.reveal table th { background: var(--orange); color: var(--ink); }
+.reveal table td:first-child { font-weight: 800; background: #e5e0d7; }
+.reveal pre { width: 100%; margin: 0; box-shadow: none; font-size: .52em; }
+.reveal pre code { background: var(--ink); color: var(--paper); padding: 22px; max-height: 420px; }
+.reveal section img { max-height: 420px; object-fit: contain; }
+.reveal section.case-study { border-left: 16px solid var(--orange); padding-left: 32px; }
+.reveal section.case-study > a { display: inline-block; margin-top: 26px; font-size: .7em; font-weight: 700; }
+svg.defs { position: absolute; width: 0; height: 0; }
+.reveal svg.dg { display: block; width: 100%; height: auto; margin: 0 0 18px; overflow: visible; }
+.reveal svg.dg + .small { margin: 0; }
+.dg text { font: 700 21px Arial, sans-serif; fill: #fff; text-anchor: middle; dominant-baseline: central; }
+.dg text.a { font-size: 18px; }
+.dg text.s { font-size: 15px; font-weight: 400; }
+.dg text.d { fill: var(--ink); }
+.dg text.c, .dg text.l { font-size: 17px; font-weight: 400; fill: #333; paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; }
+.dg text.l { font-weight: 700; fill: var(--ink); }
+.dg text.start { text-anchor: start; }
+.dg .dark { fill: var(--ink); }
+.dg .accent { fill: var(--orange); }
+.dg .soft { fill: #ebe6dc; stroke: var(--ink); stroke-width: 2; }
+.dg .frame { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 9 7; }
+.dg .edge { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.dg .edge.dash { stroke-dasharray: 9 7; }
+.dg .flow { fill: none; stroke: var(--orange); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 8 35; animation: dg-move 1.6s linear infinite; }
+@keyframes dg-move { to { stroke-dashoffset: -43; } }
+@media (prefers-reduced-motion: reduce) { .dg .flow { display: none; } }
+.reveal section.cover, .reveal section.chapter { padding: 52px; }
+.reveal section.cover::after { content: '●   ▲\A■   ◆'; white-space: pre; position: absolute; right: 65px; bottom: 55px; width: 250px; color: var(--orange); background: var(--ink); font-size: 62px; line-height: 1.5; text-align: center; padding: 14px; }
+.reveal section.cover h1 { font-size: 2.2em; max-width: 780px; margin-bottom: 70px; }
+.reveal section.cover .small { color: var(--ink); font-size: .64em; font-weight: 800; letter-spacing: .04em; }
+.reveal section.chapter h2 { display: flex; flex-direction: column; gap: 10px; max-width: 950px; font-size: 2.35em; }
+.reveal section.chapter .chapter-number { font-size: 2.3em; line-height: .9; }
+.reveal .slide-number { color: var(--ink); background: transparent; font-size: 16px; font-weight: bold; }
+.reveal .controls { color: var(--orange); }
+.reveal .progress { color: var(--orange); height: 6px; }
+.reveal .fiche { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; font-size: .78em; }
+.reveal .fiche > div { border-top: 6px solid var(--orange); background: #ebe6dc; padding: 14px 20px 18px; }
+.reveal .fiche h5 { font-family: 'Arial', sans-serif; font-size: .82em; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--ink); margin: 0 0 8px; }
+.reveal .fiche p { margin: 0; line-height: 1.3; }
+.reveal ul.biblio { font-size: .6em; }
+.reveal ul.biblio li { margin-bottom: .3em; }
