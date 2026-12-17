@@ -1,21 +1,10 @@
-# Dependencies
 node_modules/
-package-lock.json
-yarn.lock
-pnpm-lock.yaml
-
-# IDE
+.env
+.next/
+next-env.d.ts
+*.tsbuildinfo
+__pycache__/
 .vscode/
 .idea/
-*.swp
-*.swo
-*~
-
-# OS
 .DS_Store
 Thumbs.db
-
-# Build outputs
-dist/
-build/
-
